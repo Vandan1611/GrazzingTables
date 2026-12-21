@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <title>Placeholder: dish photo</title>
+  <rect width="600" height="600" fill="#EDE8DE"/>
+  <rect x="18" y="18" width="564" height="564" fill="none" stroke="#CFC7B8" stroke-width="2"/>
+  <circle cx="300" cy="270" r="92" fill="none" stroke="#CFC7B8" stroke-width="3"/>
+  <circle cx="300" cy="270" r="60" fill="none" stroke="#CFC7B8" stroke-width="2"/>
+  <text x="300" y="430" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="22" letter-spacing="4" fill="#8A857B">DISH PHOTO · SQUARE</text>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <title>Placeholder: checkerboard tile surface</title>
+  <defs>
+    <pattern id="tiles" width="200" height="200" patternUnits="userSpaceOnUse">
+      <rect width="200" height="200" fill="#EFE9DE"/>
+      <rect width="100" height="100" fill="#E3DACA"/>
+      <rect x="100" y="100" width="100" height="100" fill="#E3DACA"/>
+      <path d="M0 0H200M0 100H200M0 0V200M100 0V200" stroke="#D6CCBA" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="800" fill="url(#tiles)"/>
+</svg>

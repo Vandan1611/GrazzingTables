@@ -10,6 +10,7 @@
     5. Header and sticky nav
     6. Hero
     7. Packages
+    7b. Menu
     8. Inquiry
     9. Our Story
    10. Footer
@@ -49,7 +50,7 @@
   --header-height: 5.75rem;                        /* sticky header height (phone) */
 
   /* Layer order — keep these in this order */
-  --z-background: 0;   /* footer photo */
+  --z-background: 0;   /* footer table area */
   --z-motion: 1;       /* #motion-layer */
   --z-content: 2;      /* text, cards, photos, buttons */
   --z-header: 10;      /* sticky header */
@@ -147,7 +148,7 @@ a {
 
 /* ------------------------------------------------------------------
    3. LAYERS
-   Section backgrounds and the footer photo  -> bottom
+   Section backgrounds and the footer table  -> bottom
    #motion-layer                             -> middle
    .layer-content (text, cards, buttons)     -> top
    IMPORTANT: do not give a <section> or the <footer> its own z-index,
@@ -327,6 +328,17 @@ a {
   color: var(--color-accent);
 }
 
+/* Small phones: tighter spacing so all four links fit on one line */
+@media (max-width: 30rem) {
+  .site-nav__item + .site-nav__item::before {
+    margin: 0 0.45rem;
+  }
+
+  .site-nav__link {
+    letter-spacing: 0.14em;
+  }
+}
+
 
 /* ------------------------------------------------------------------
    6. HERO — calm, mostly empty
@@ -459,6 +471,69 @@ a {
 
 
 /* ------------------------------------------------------------------
+   7b. MENU — dishes in groups (Savory, Desserts, Beverages)
+   Phone: two per row. Tablet: three. Desktop: four.
+   Short groups stay centered.
+   ------------------------------------------------------------------ */
+.menu-group + .menu-group {
+  margin-top: clamp(3.5rem, 10vw, 5.5rem);
+}
+
+.menu-group__title {
+  margin-bottom: 2rem;
+  color: var(--color-accent);
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-style: italic;
+  font-weight: 400;
+  text-align: center;
+}
+
+.menu-group__list {
+  --menu-columns: 2;
+  --menu-gap: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2rem var(--menu-gap);
+}
+
+.menu-item {
+  width: calc((100% - (var(--menu-columns) - 1) * var(--menu-gap)) / var(--menu-columns));
+  text-align: center;
+}
+
+.menu-item__image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover; /* any photo shape is cropped to a square */
+  background: var(--color-line);
+}
+
+.menu-item__name {
+  margin-top: 0.9rem;
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+@media (min-width: 48rem) {
+  .menu-group__list {
+    --menu-columns: 3;
+    --menu-gap: 2rem;
+  }
+}
+
+@media (min-width: 62rem) {
+  .menu-group__list {
+    --menu-columns: 4;
+    --menu-gap: clamp(2rem, 3.5vw, 3rem);
+  }
+}
+
+
+/* ------------------------------------------------------------------
    8. INQUIRY
    ------------------------------------------------------------------ */
 .inquiry {
@@ -517,7 +592,7 @@ a {
 
 
 /* ------------------------------------------------------------------
-   10. FOOTER — large full-width photo, text panel on top
+   10. FOOTER — table area (motion.css) and text panel
    ------------------------------------------------------------------ */
 .site-footer {
   position: relative; /* no z-index here on purpose (see section 3) */
@@ -530,35 +605,14 @@ a {
   overflow: hidden;
 }
 
-/* The photo fills the whole footer, below the motion layer */
-.site-footer__media {
-  position: absolute;
-  inset: 0;
-  z-index: var(--z-background);
-  background: var(--color-line);
-}
-
-.site-footer__image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* Soft blend from the page color into the top of the photo */
-.site-footer__media::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 22%;
-  background: linear-gradient(to bottom, var(--color-bg), rgba(250, 248, 244, 0));
-}
+/* The table area and the footer layout are in motion.css */
 
 .site-footer__content {
   width: 100%;
   max-width: 25rem;
 }
 
-/* Light panel keeps the text readable on any photo */
+/* Light panel for the footer text */
 .site-footer__panel {
   padding: 2.75rem 1.75rem 2rem;
   background: var(--color-panel);

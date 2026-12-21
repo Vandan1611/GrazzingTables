@@ -2,9 +2,9 @@
 
 A one-page, mobile-first website for a small business that sells packages or services. It is built with plain HTML, CSS and JavaScript in three files. There is no framework and no build step: open `index.html` and it works.
 
-The page has five parts: a header with a sticky nav and a calm hero, three package cards, an inquiry button, an "Our Story" section, and a footer with a large photo and contact details. The look is light and quiet, with soft neutrals, one sage green accent, serif headings and a sans-serif body.
+The page has six parts: a header with a sticky nav and a calm hero, three package cards (choose 2, 3 or 4 items), a menu of dishes, an inquiry button, an "Our Story" section, and a footer with contact details next to a table that builds itself as you scroll. The look is light and quiet, with soft neutrals, one sage green accent, serif headings and a sans-serif body.
 
-This is a **base site**. All names, prices, photos and links are placeholders in `[brackets]`. The structure is also prepared for a scroll animation that will be added later (see [The motion layer](#the-motion-layer)).
+This is a **base site**. All names, prices, photos and links are placeholders in `[brackets]`. Cups, fillings and flowers fly across the page while you scroll and land on that table (see [Scroll animation](#scroll-animation)).
 
 | Phone | Desktop |
 |---|---|
@@ -12,12 +12,13 @@ This is a **base site**. All names, prices, photos and links are placeholders in
 
 ## Contents
 
+- [Edit names and photos (start here)](#edit-names-and-photos-start-here)
 - [Quick start](#quick-start)
 - [What is in the repo](#what-is-in-the-repo)
 - [Page sections](#page-sections)
 - [Make it yours](#make-it-yours)
 - [Design tokens](#design-tokens)
-- [The motion layer](#the-motion-layer)
+- [Scroll animation](#scroll-animation)
 - [Local storage "database"](#local-storage-database)
 - [Fade-in](#fade-in)
 - [Responsive layout](#responsive-layout)
@@ -28,13 +29,35 @@ This is a **base site**. All names, prices, photos and links are placeholders in
 - [Go-live checklist](#go-live-checklist)
 - [Not included yet](#not-included-yet)
 
+## Edit names and photos (start here)
+
+Most changes are a name in `index.html` or a photo dropped into a folder. Photos need **exactly** the file name shown; until a photo exists, a placeholder shows in its place.
+
+| What | Where | How |
+|---|---|---|
+| Dish names | `index.html`, block `2b. MENU` | Change the text inside each `<h4 class="menu-item__name">` |
+| Dish photos | `images/menu/` | Save as the name in that dish's `src`, for example `images/menu/vada-pav.jpg` (square, about 600 × 600 px) |
+| Add or remove a dish | `index.html`, block `2b. MENU` | Copy or delete one whole `<li class="menu-item">` block, then change its name and `src` |
+| Packages | `index.html`, block `2. PACKAGES` | Each card says "Choose any 2 / 3 / 4 items". Edit the text, list lines and `[$000]` prices |
+| Cups that fly in | `images/motion/` | `cup-empty.png` plus one filled cup per dish: `item-vada-pav.png`, `item-dabeli.png`, … (see [Swap in real photos](#swap-in-real-photos)) |
+| Footer grazing table | `images/motion/table-final.jpg` | Your photo of the finished grazing table. The flying cups land on the table, then fade into this photo |
+| Business name, links, contacts | `index.html` | Search for `[` to find every placeholder (see [Make it yours](#make-it-yours)) |
+
+The menu starts with these dishes. Rename, add or remove them freely:
+
+| Group | Dishes | Photo file names |
+|---|---|---|
+| Savory | Vada Pav, Dabeli, Puff, Veggie Puff Pastry, Manchurian, Noodles, Pasta | `vada-pav`, `dabeli`, `puff`, `veggie-puff`, `manchurian`, `noodles`, `pasta` |
+| Desserts | Gulab Jamun, Cupcakes | `gulab-jamun`, `cupcake` |
+| Beverages | Lassi, Chaas | `lassi`, `chaas` |
+
 ## Quick start
 
 **Option 1: open the file.** Download or clone the repo and double-click `index.html`.
 
 ```bash
-git clone https://github.com/dev7796/E-commerce-Website-Template.git
-cd E-commerce-Website-Template
+git clone https://github.com/Vandan1611/GrazzingTables.git
+cd GrazzingTables
 open index.html        # macOS. On Windows: start index.html
 ```
 
@@ -55,10 +78,14 @@ There is nothing to install. The only outside request the page makes is for two 
 ├── index.html                  Page structure and all placeholder text
 ├── styles.css                  Colors, fonts, layout (mobile first)
 ├── script.js                   Local storage, fade-in, footer year
+├── motion.js                   Scroll animation and its CONFIG
+├── motion.css                  Scroll animation styles and the footer table layout
 ├── images/
 │   ├── placeholder-story-1.svg     Story photo 1 (4:5 portrait)
 │   ├── placeholder-story-2.svg     Story photo 2 (4:5 portrait)
-│   └── placeholder-footer.svg      Large footer photo (full width)
+│   ├── menu/                       Dish photos go here (placeholder.svg until then)
+│   └── motion/                     Real photos for the scroll animation go here
+│       └── placeholders/           SVG stand-ins used until the photos exist
 ├── docs/screenshots/           Pictures used in this README
 └── README.md
 ```
@@ -71,15 +98,16 @@ Every section, image and button has its own `id` and a class name. Use the ids t
 
 | # | Section | `id` | What it holds |
 |---|---|---|---|
-| – | Motion layer | `motion-layer` | Empty, see-through layer for the later scroll animation |
+| – | Motion layer | `motion-layer` | See-through layer, fixed to the screen, that holds the moving objects |
 | 1 | Header | `site-header` | Brand name (`brand-link`) and sticky nav (`site-nav`) |
 | 1b | Hero | `hero` | Service area, name, tagline, description, "View packages" link |
 | 2 | Packages | `packages` | Heading and three cards: `package-1`, `package-2`, `package-3` |
+| 2b | Menu | `menu` | Dish groups `menu-savory`, `menu-desserts`, `menu-beverages` |
 | 3 | Inquiry | `inquire` | Short text and the large button `inquiry-button` |
 | 4 | Our Story | `story` | Text plus photos `story-image-1` and `story-image-2` |
-| 5 | Footer | `site-footer` | Photo `footer-image`, text panel `footer-panel`, button `footer-inquiry-button`, contact list |
+| 5 | Footer | `site-footer` | Table area `footer-table`, text panel `footer-panel`, button `footer-inquiry-button`, contact list |
 
-The nav links are `nav-packages`, `nav-inquire` and `nav-story`. They jump to `#packages`, `#inquire` and `#story`. The page scrolls smoothly and stops just below the sticky header.
+The nav links are `nav-packages`, `nav-menu`, `nav-inquire` and `nav-story`. They jump to `#packages`, `#menu`, `#inquire` and `#story`. The page scrolls smoothly and stops just below the sticky header.
 
 Each package card contains, in order: a number (`01`), a name, a short description, a list of what is included, and a starting price. The price always sits at the bottom of the card, so cards with different list lengths still line up.
 
@@ -117,9 +145,8 @@ Replace the `src` of each image. Keep the `width` and `height` attributes close 
 |---|---|---|---|
 | Story photo 1 | `story-image-1` | 4:5 portrait | Any shape works; it is cropped to 4:5 |
 | Story photo 2 | `story-image-2` | 4:5 portrait | Delete its `<figure>` to show one photo only |
-| Footer photo | `footer-image` | Wide, at least 2400 px | A large overhead shot. It is cropped to fill the footer on every screen. |
 
-Write a short description of each story photo in its `alt` text. The footer photo is decorative, so its `alt` stays empty.
+Write a short description of each story photo in its `alt` text. The footer table photos are set up differently: see [Swap in real photos](#swap-in-real-photos).
 
 ### Packages
 
@@ -150,43 +177,95 @@ To re-theme the site, change `--color-accent` and `--color-accent-dark`. If you 
 
 To change fonts, edit the Google Fonts `<link>` in `index.html` and the two `--font-*` tokens.
 
-## The motion layer
+## Scroll animation
 
-Later, small transparent PNG objects will move across the page while the visitor scrolls and come together on the footer photo. The page is already shaped for that.
+As the visitor scrolls, small objects (cups, fillings, flowers) move across the page and build a finished table in the footer. The code lives in two files of its own, `motion.js` and `motion.css`, so the base site stays separate.
 
-`<div id="motion-layer">` is an empty, transparent layer that covers the whole page from top to bottom. It sits **between** the backgrounds and the content:
+| Section | What happens |
+|---|---|
+| Header / hero | A few empty cups float gently near the left and right edges |
+| Packages | The other cups fly in one by one and line up in two lanes at the screen edges |
+| Inquiry | The cups fill one after another (the empty image crossfades into the filled image) |
+| Our Story | Flowers drop in between the cups |
+| Footer | Everything lands on its spot on the table. If your grazing table photo (`table-final.jpg`) exists, the landed cups then fade into it |
+
+The scroll position drives every step, so scrolling back up plays it in reverse. While they fly, objects are tilted, slightly larger and cast a long soft shadow. When they land they lie flat, at normal size, with a tight shadow.
+
+### Swap in real photos
+
+Put the files in `images/motion/` with exactly these names. Nothing in the code needs to change: when a file exists it is used, and when it is missing the SVG placeholder from `images/motion/placeholders/` shows instead.
+
+| File | What it is | Good size |
+|---|---|---|
+| `cup-empty.png` | The empty cup, shot from directly overhead, transparent background | 400 × 400 px |
+| `item-<name>.png` | A filled cup, for example `item-vada-pav.png`. Same angle, same framing as the empty cup, transparent background | 400 × 400 px |
+| `decor-<name>.png` | A flower or other decor, for example `decor-flower.png`, transparent background | 300 × 300 px |
+| `surface.jpg` | The table surface (the checkerboard tiles), square | 1200 × 1200 px |
+| `table-final.jpg` | Your photo of the finished grazing table, from above. Shown once every cup has landed. It is cropped to a square for a 4 × 4 grid, so keep the table centred | 1200 × 1200 px |
+
+Tips for the photos:
+
+- Crop every cup the same way, so the cup fills about the same share of each image. Then empty and filled versions line up during the crossfade.
+- Keep PNGs small. Each cup shows at about 90 px wide, so 400 px is enough even on sharp phone screens. Run them through a compressor such as TinyPNG.
+- The item names are vada-pav, dabeli, puff, veggie-puff, manchurian, noodles, pasta, gulab-jamun, cupcake, lassi and chaas. To add or rename one, see the next section.
+- For the smoothest finish, set `layout` (next section) so each cup's grid spot matches where that dish sits in your table photo.
+- To keep the cups on top of the photo instead of fading them out, set `finalPhoto: { hideObjects: false }` in `motion.js`.
+
+### Change the grid, the items and their positions
+
+Everything is set in the `CONFIG` object at the top of `motion.js`.
+
+```js
+grid: { rows: 4, cols: 4 },
+
+layout: [
+  ['vada-pav',    'dabeli',      'lassi',       'puff'],
+  ['manchurian',  'gulab-jamun', 'noodles',     'veggie-puff'],
+  ['pasta',       'cupcake',     'chaas',       'vada-pav'],
+  ['dabeli',      'noodles',     'gulab-jamun', 'manchurian']
+],
+
+items: { 'vada-pav': {}, 'dabeli': {}, /* … */ },
+```
+
+- **Grid size:** change `grid`. The table keeps square cells, so a 4 × 6 grid makes a wider table.
+- **Which item goes where:** edit `layout`, one line per row, top row first. The same item can appear many times. Use `''` for an empty cell. If the grid is bigger than `layout`, the pattern repeats.
+- **New item:** add its name to `items` (for example `'pav-bhaji': {}`), use it in `layout`, and add `images/motion/item-pav-bhaji.png`. Names are lowercase with `-` between words. To give one item a different empty cup (a glass for drinks, say), write `'lassi': { empty: 'images/motion/glass-empty.png' }`.
+- **Flowers:** `decor` lists each flower and where it sits, in grid units. `{ type: 'flower', row: 0.5, col: 0.5 }` is the point between the first four cups. For another kind of decor, add it to `decorTypes` (for example `leaf: {}`) and add `images/motion/decor-leaf.png`.
+- **Phones:** under 600 px wide, `phone.grid`, `phone.layout`, `phone.decor` and `phone.floaters` are used instead (3 × 3 by default, smaller objects, shorter paths).
+- **Hero cups:** `floaters` sets how many empty cups float in the hero and where (fractions of the screen).
+- **Timing:** `timing` sets when each stage starts and ends. Each end point can be a section (`'#story'`), a section with its own screen position (`{ el: '#site-footer', at: 1 }`), `'table'` (the whole table is on screen) or a number from 0 to 1 (a share of the total scroll).
+
+### Switch the fly-in style
+
+```js
+flyStyle: '3d-tilt',   // tilted, larger, long shadow while flying (default)
+flyStyle: 'flat',      // no tilt and no size change; only the shadow lifts
+```
+
+### How it works
+
+The motion layer `<div id="motion-layer">` is fixed to the screen and sits **between** the backgrounds and the content:
 
 ```
 z-index 10   sticky header
 z-index 2    .layer-content   text, cards, photos, buttons
-z-index 1    #motion-layer    moving objects go here
-z-index 0    footer photo
+z-index 1    #motion-layer    the moving objects
+z-index 0    #footer-table    the table surface
 (no z-index) page and section backgrounds
 ```
 
-What this gives you:
-
-- Objects pass **over** section backgrounds and the footer photo.
-- Objects pass **under** text, cards, photos and buttons, so nothing is ever covered.
-- The layer has `pointer-events: none`, so it never blocks a click or a tap.
-- The layer has `overflow: hidden`, so an object moving off the edge never causes sideways scrolling.
-- Content stays centered with wide gutters, which leaves open lanes along the edges for objects to travel through.
+- Objects pass **under** text, cards and buttons, so they never cover them, and they travel along the screen edges.
+- The layer has `pointer-events: none`, so every link and button keeps working.
+- Each object's final spot comes from the position of `#footer-table`. Positions are recalculated on load, on resize, when images or fonts load and when the page height changes.
+- Only `transform` and `opacity` change, inside `requestAnimationFrame`, with a passive scroll listener. Layout is never read while scrolling.
+- Empty cups load first. Filled cups and flowers load once the page has finished loading, or on the first scroll.
+- With "reduce motion" turned on in the system settings, nothing flies: the finished table is shown in the footer straight away.
+- In the browser console, `SiteMotion.config` shows the settings and `SiteMotion.refresh()` rebuilds after a change.
 
 **One rule keeps this working.** Do not give a `<section>` or the `<footer>` its own `z-index`, `transform`, `filter` or `opacity`. Any of those would lock that section's background and text into a single layer, and objects could no longer pass between them. Put such styles on the inner `.layer-content` element instead.
 
-The layer is `position: absolute`, so it scrolls with the page and an object placed at `top: 2000px` stays 2000 px down the page. If the animation would rather work in screen coordinates, change it to `position: fixed` in block `3. LAYERS` of `styles.css`.
-
-The script exposes the element as `Site.motionLayer`:
-
-```js
-const object = document.createElement('img');
-object.src = 'images/object-1.png';
-object.alt = '';
-object.style.cssText = 'position:absolute; top:900px; left:5%; width:80px;';
-Site.motionLayer.appendChild(object);
-```
-
-The footer's text panel sits above the motion layer, so the middle of the footer photo is covered by the panel. Plan the final assembled picture so its important parts show around the panel, or make the panel smaller in block `10. FOOTER`.
+The browser console shows "404" messages for the real photo files that do not exist yet. That is how the page checks for them, and the messages go away once the files are added.
 
 ## Local storage "database"
 
@@ -237,14 +316,14 @@ Things to know:
 
 ## Fade-in
 
-The only motion on the page is a gentle fade for text.
+Besides the scroll animation, text fades in gently.
 
 - The hero fades in once when the page opens (a CSS animation, no JavaScript).
 - Any element with the class `fade-in` fades in once when it enters the screen. `script.js` adds `has-fade` to `<html>` and then `is-visible` to each element, using `IntersectionObserver`.
 - Without JavaScript, everything is simply visible.
 - If the visitor has "reduce motion" turned on in their system, there is no fade and no smooth scrolling.
 
-There are no scroll animations, parallax, sliders or other effects. That space is left for the motion layer.
+There is no parallax, slider or other effect.
 
 ## Responsive layout
 
@@ -253,8 +332,9 @@ Styles are written for phones first. Two breakpoints add the wider layouts at th
 | Width | What changes |
 |---|---|
 | Under 768 px | Header stacks: name on top, links below. Cards stack in one column, narrower than the screen. Story text sits above the two photos. |
+| Under 600 px | The scroll animation uses a smaller 3 × 3 table with fewer, smaller objects. |
 | 768 px and up | Header becomes one row: name left, links right. Footer panel gets more padding. |
-| 992 px and up | Three package cards side by side with wide gaps. Story text on the left, photos on the right. |
+| 992 px and up | Three package cards side by side with wide gaps. Story text on the left, photos on the right. Footer table on the left, panel on the right (below 992 px the table sits above the panel). |
 
 Type and spacing scale with the screen using `clamp()`, so there are no sudden jumps between sizes.
 
@@ -266,7 +346,7 @@ Type and spacing scale with the screen using `clamp()`, so there are no sudden j
 - Buttons that open a new tab say so to screen readers ("opens in a new tab").
 - The motion layer and decorative lines are hidden from screen readers.
 - Text colors were chosen for readable contrast on the page background, including white text on the accent buttons.
-- The "reduce motion" system setting is respected.
+- The "reduce motion" system setting is respected: no flying objects, and the finished table shows in the footer.
 
 Remember to write real `alt` text for the story photos when you replace them.
 
@@ -278,7 +358,7 @@ Remember to write real `alt` text for the story photos when you replace them.
 - Images below the first screen use `loading="lazy"` and `decoding="async"`, and every image has `width` and `height` so the layout does not shift.
 - The placeholder images are tiny SVG files.
 
-When you add real photos, export them at a sensible size (the footer photo around 2400 px wide, story photos around 800 px wide) and prefer WebP or AVIF. Large photos are the easiest way to make this page slow.
+When you add real photos, export them at a sensible size (story photos around 800 px wide, the animation images as listed in [Swap in real photos](#swap-in-real-photos)) and prefer WebP or AVIF. Large photos are the easiest way to make this page slow.
 
 ## Browser support
 
@@ -291,7 +371,7 @@ The site is static, so GitHub Pages can host it for free.
 1. On GitHub, open the repo's **Settings**, then **Pages**.
 2. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
 3. Pick the `main` branch and the `/ (root)` folder, then **Save**.
-4. After a minute the site is live at `https://dev7796.github.io/E-commerce-Website-Template/`.
+4. After a minute the site is live at `https://vandan1611.github.io/GrazzingTables/`.
 
 All paths in the project are relative, so it works from that sub-folder without changes.
 
@@ -300,7 +380,9 @@ All paths in the project are relative, so it works from that sub-folder without 
 - [ ] Replace every `[bracketed]` placeholder in `index.html` (search for `[`).
 - [ ] Set the real inquiry form link in **both** buttons.
 - [ ] Set the Instagram, phone or WhatsApp, and email links.
-- [ ] Replace the three placeholder images and write `alt` text for the story photos.
+- [ ] Rename the dishes and add their photos to `images/menu/`.
+- [ ] Replace the two story photos and write their `alt` text.
+- [ ] Add the real cup, filling, flower and surface photos to `images/motion/` (see [Swap in real photos](#swap-in-real-photos)).
 - [ ] Update `<title>` and `<meta name="description">`.
 - [ ] Add a real favicon (replace the empty `<link rel="icon">`).
 - [ ] Check the page on a real phone.
@@ -308,7 +390,6 @@ All paths in the project are relative, so it works from that sub-folder without 
 
 ## Not included yet
 
-- The scroll animation. The motion layer is ready and empty.
 - A server-side database. Local storage stands in for now.
 - An inquiry form on the page itself. The button links to an outside form.
 - Shopping cart, checkout or payments.

@@ -1,0 +1,161 @@
+/* ==================================================================
+   MOTION STYLES — "the table builds as you scroll"
+   Loaded after styles.css. Works together with motion.js.
+
+   CONTENTS
+    1. Footer layout and table area
+    2. Motion layer (fixed to the screen)
+    3. Moving objects (cups and flowers)
+    4. Reduced motion: the finished table, standing still
+   ================================================================== */
+
+
+/* ------------------------------------------------------------------
+   1. FOOTER LAYOUT AND TABLE AREA
+   Phone and tablet: table above the panel. Desktop: table left,
+   panel right. The table stays BELOW the motion layer (z-index 0),
+   so the cups land on top of it.
+   ------------------------------------------------------------------ */
+.site-footer {
+  background: var(--color-bg-soft);
+  border-top: 1px solid var(--color-line);
+}
+
+.footer-layout {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  gap: clamp(2.5rem, 7vw, 5rem);
+  width: 100%;
+  max-width: var(--content-width);
+}
+
+.footer-table {
+  position: relative;
+  z-index: var(--z-background);
+  width: min(100%, 24rem);
+  aspect-ratio: var(--table-aspect, 1);
+  overflow: hidden;
+  background: var(--color-line); /* shows while the surface image loads */
+}
+
+.footer-table__surface,
+.footer-table__final {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The real finished-table photo fades in once every object has landed */
+.footer-table__final {
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.footer-table.is-complete .footer-table__final {
+  opacity: 1;
+}
+
+@media (min-width: 62rem) {
+  .footer-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+  }
+
+  .footer-table {
+    width: min(100%, 34rem);
+  }
+}
+
+
+/* ------------------------------------------------------------------
+   2. MOTION LAYER — fixed to the screen, between backgrounds and text.
+   Overrides the "position: absolute" in styles.css.
+   ------------------------------------------------------------------ */
+.motion-layer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout paint;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.motion-layer.is-ready {
+  opacity: 1;
+}
+
+/* Optional (config.finalPhoto.hideObjects): objects step aside for the real photo */
+.motion-layer.is-photo-shown {
+  opacity: 0;
+}
+
+
+/* ------------------------------------------------------------------
+   3. MOVING OBJECTS
+   motion.js only changes transform and opacity on these.
+   ------------------------------------------------------------------ */
+.m-obj {
+  position: absolute;
+  top: 0;
+  left: 0;
+  perspective: 420px;       /* gives the tilt its 3D depth */
+  transform-origin: 50% 50%;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.m-obj__shadow {
+  position: absolute;
+  inset: 8%;
+  border-radius: 18%;
+  background: rgba(42, 41, 38, 0.28);
+  filter: blur(5px);
+  will-change: transform, opacity;
+}
+
+.m-obj--decor .m-obj__shadow {
+  inset: 22%;
+  border-radius: 50%;
+}
+
+.m-obj__body {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.m-obj__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.m-obj__img--filled {
+  opacity: 0;
+}
+
+
+/* ------------------------------------------------------------------
+   4. REDUCED MOTION — motion.js places the finished table straight
+   into the footer (no flying, no scroll effects).
+   ------------------------------------------------------------------ */
+.footer-table__objects {
+  position: absolute;
+  inset: 0;
+}
+
+.footer-table__object {
+  position: absolute;
+  max-width: none;
+  object-fit: contain;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 2px 2px rgba(42, 41, 38, 0.25));
+}
