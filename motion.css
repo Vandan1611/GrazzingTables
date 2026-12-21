@@ -254,3 +254,34 @@
   border-image: url("images/package-border.jpg") 42 fill / 1.4rem stretch;
   padding: 1.75rem 1.25rem 1.5rem;
 }
+
+
+/* ------------------------------------------------------------------
+   MENU TILE FLOWERS — a small flower on a corner of each dish tile,
+   alternating: bottom-left, then top-right, and so on. Swap the picture
+   below for your own (a small cut-out PNG works best).
+   ------------------------------------------------------------------ */
+.menu-item {
+  position: relative;
+}
+
+.menu-item::after {
+  content: "";
+  position: absolute;
+  width: 2.1rem;
+  aspect-ratio: 1;
+  background: url("images/motion/placeholders/decor-flower.svg") center / contain no-repeat;
+  pointer-events: none;
+}
+
+.menu-item:nth-child(odd)::after {
+  bottom: -0.55rem;
+  left: -0.55rem;
+  transform: rotate(-12deg);
+}
+
+.menu-item:nth-child(even)::after {
+  top: -0.55rem;
+  right: -0.55rem;
+  transform: rotate(14deg);
+}

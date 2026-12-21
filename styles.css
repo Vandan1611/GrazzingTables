@@ -925,3 +925,26 @@ a {
   /* room above the heading so the lights hang clear of the text */
   padding-top: max(var(--section-space), 34vw);
 }
+
+
+/* PARTY PEOPLE — faint line drawing in the gap above the Menu heading.
+   opacity: how strong it is (lower = fainter). width: its size.
+   The filter whitens the drawing's grey paper so no box shows. */
+.menu {
+  position: relative;
+}
+
+.menu::before {
+  content: "";
+  position: absolute;
+  top: 0;          /* centred on the line between Packages and Menu, */
+  left: 50%;       /* so the space above and below it is equal */
+  width: min(80%, 30rem);
+  aspect-ratio: 736 / 236;
+  transform: translate(-50%, -50%);
+  background: url("images/party-people.jpg") center / contain no-repeat;
+  filter: brightness(1.08) contrast(1.1);
+  opacity: 0.45;
+  mix-blend-mode: multiply;  /* blends the paper into the page: no box */
+  pointer-events: none;
+}
