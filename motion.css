@@ -285,3 +285,25 @@
   right: -0.55rem;
   transform: rotate(14deg);
 }
+
+/* Phones: match the roomier tablet look — wider cards, the frame's own
+   white fill (no frosted glass, which showed around the scallops), and the
+   item line kept on one line. */
+@media (max-width: 37.4375rem) {
+  .packages__grid.slider > .package-card {
+    width: min(86vw, 22rem);
+  }
+
+  .package-card {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    padding: 2.25rem 0.9rem 2rem;
+  }
+
+  .package-card__items {
+    font-size: 0.82rem;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+}
