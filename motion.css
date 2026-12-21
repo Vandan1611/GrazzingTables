@@ -7,6 +7,7 @@
     2. Motion layer (fixed to the screen)
     3. Moving objects (cups and flowers)
     4. Reduced motion: the finished table, standing still
+    5. Phones: frosted cards and framed menu tiles
    ================================================================== */
 
 
@@ -158,4 +159,40 @@
   object-fit: contain;
   transform: translate(-50%, -50%);
   filter: drop-shadow(0 2px 2px rgba(42, 41, 38, 0.25));
+}
+
+
+/* ------------------------------------------------------------------
+   5. PHONES (under 600px) — frosted cards and framed menu tiles
+   Cups that pass behind a card show through as a soft, blurred
+   shape instead of being cut off. Text stays fully readable.
+   To turn the frosted look off, delete this block.
+   ------------------------------------------------------------------ */
+@media (max-width: 37.4375rem) {
+  /* Menu: each dish becomes its own small framed tile */
+  .menu-item {
+    padding: 0.5rem 0.5rem 0.85rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+  }
+
+  .menu-item__name {
+    margin-top: 0.7rem;
+    font-size: 1.15rem;
+  }
+
+  @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .package-card,
+    .menu-item {
+      background: rgba(255, 255, 255, 0.74);
+      -webkit-backdrop-filter: blur(12px) saturate(1.05);
+      backdrop-filter: blur(12px) saturate(1.05);
+    }
+
+    .site-footer__panel {
+      background: rgba(250, 248, 244, 0.78);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+  }
 }

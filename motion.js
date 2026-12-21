@@ -84,7 +84,19 @@
         { type: 'flower', row: 0.5, col: 1.5 },
         { type: 'flower', row: 1.5, col: 1.0 }
       ],
-      floaters: [ { x: 0.07, y: 0.18 }, { x: 0.93, y: 0.8 } ]
+      floaters: [ { x: 0.07, y: 0.18 }, { x: 0.93, y: 0.8 } ],
+
+      // Only this many cups travel down the page; the rest fly in
+      // from the sides during the footer landing. null = all of them.
+      travellers: 4,
+
+      // While they wait, cups "peek" in from the screen edges, so they
+      // stay clear of the text and photos.
+      //   visible: share of each cup that shows (0.55 = a bit over half)
+      //   tilt:    degrees of tilt, so the cut edge looks intentional
+      //   opacity: how solid the waiting cups look (1 = fully solid)
+      //   size:    cup size in px while waiting
+      peek: { visible: 0.55, tilt: 12, opacity: 0.85, size: 46 }
     },
 
     // Empty cups that float in the header/hero before any scrolling.
@@ -370,30 +382,51 @@
     var inner = document.getElementById('packages-inner');
     var side = Math.max(0, inner ? inner.getBoundingClientRect().left : view.w * 0.07);
 
-    // Edge lanes: where the cups wait between the hero and the footer
-    var laneCols = !settings.phone && side >= 140 ? 2 : 1;
-    var F = settings.phone
-      ? Math.min(38, Math.max(28, side + 8))
+    // Edge lanes: where the cups wait between the hero and the footer.
+    // Phones: cups peek in from the edges (see CONFIG.phone.peek).
+    var peek = settings.phone ? CONFIG.phone.peek : null;
+    var laneCols = !peek && side >= 140 ? 2 : 1;
+    var F = peek
+      ? peek.size
       : laneCols === 2 ? Math.min(64, (side - 24) / 2.25) : Math.min(60, Math.max(34, side - 16));
     var gap = F * 0.25;
     var laneW = laneCols * F + (laneCols - 1) * gap;
-    var laneX = settings.phone ? 4 : Math.max(8, (side - laneW) / 2);
+    // Left edge of the left lane (negative on phones: part of the cup is off screen)
+    var laneX = peek ? F * (peek.visible - 1) : Math.max(8, (side - laneW) / 2);
     var decorScale = CONFIG.decorInCell / CONFIG.cupInCell;
 
-    // Split cups into a left and a right lane by grid column
-    var lanes = { L: [], R: [] };
+    // Each cup belongs to the left or right side, by grid column
     var mid = (cols - 1) / 2;
+    var bySide = { L: [], R: [] };
     objects.forEach(function (o) {
       if (o.kind !== 'cup') { return; }
       o.side = o.col < mid ? 'L' : o.col > mid ? 'R' : (o.row % 2 ? 'R' : 'L');
-      lanes[o.side].push(o);
+      o.form = null;
+      o.late = false;
+      bySide[o.side].push(o);
+    });
+    ['L', 'R'].forEach(function (key) {
+      bySide[key].sort(function (a, b) { return a.row - b.row || a.col - b.col; });
+    });
+
+    // Travellers wait in the lanes; on phones only a few, the rest come late
+    var limit = settings.phone && CONFIG.phone.travellers != null ? CONFIG.phone.travellers : Infinity;
+    var lanes = { L: [], R: [] };
+    var picked = 0, k2 = 0;
+    while (picked < limit && (k2 < bySide.L.length || k2 < bySide.R.length)) {
+      ['L', 'R'].forEach(function (key) {
+        if (picked < limit && bySide[key][k2]) { lanes[key].push(bySide[key][k2]); picked++; }
+      });
+      k2++;
+    }
+    objects.forEach(function (o) {
+      if (o.kind === 'cup' && lanes[o.side].indexOf(o) === -1) { o.late = true; }
     });
 
     ['L', 'R'].forEach(function (key) {
       var lane = lanes[key];
-      lane.sort(function (a, b) { return a.row - b.row || a.col - b.col; });
       var laneRows = Math.ceil(lane.length / laneCols);
-      var step = F + gap;
+      var step = peek ? F * 2.4 : F + gap;
       var room = view.h - headerH - 32;
       if (laneRows > 1 && (laneRows - 1) * step + F > room) { step = Math.max(F * 0.6, (room - F) / (laneRows - 1)); }
       var total = (laneRows - 1) * step + F;
@@ -425,7 +458,15 @@
       o.el.style.width = o.el.style.height = f2(o.L) + 'px';
       o.target = { x: gridX + (o.col + 0.5) * cell, y: gridY + (o.row + 0.5) * cell };
 
-      if (o.kind === 'cup') {
+      o.peekOpacity = peek ? peek.opacity : 1;
+      o.peekRot = 0;
+
+      if (o.kind === 'cup' && o.late) {
+        // Not a traveller: waits just off the side, flies in to land
+        o.start = { x: o.side === 'L' ? -F : view.w + F, y: view.h * 0.55, size: F };
+        o.form = { x: o.start.x, y: o.start.y, size: F };
+      } else if (o.kind === 'cup') {
+        if (peek) { o.peekRot = (o.side === 'L' ? -1 : 1) * peek.tilt; }
         if (o.floater) {
           o.start = {
             x: o.floater.x * view.w,
@@ -445,13 +486,14 @@
       if (o.kind !== 'decor') { return; }
       var best = null, bestD = Infinity;
       objects.forEach(function (c) {
-        if (c.kind !== 'cup') { return; }
+        if (c.kind !== 'cup' || c.late) { return; }
         var d = Math.pow(c.row - (o.row - 0.5), 2) + Math.pow(c.col - (o.col - 0.5), 2);
         if (d < bestD) { bestD = d; best = c; }
       });
       if (!best) { o.form = { x: o.target.x, y: view.h / 2, size: F * decorScale }; return; }
       var lane = lanes[best.side];
       var partner = lane[best.slot + 1] || lane[best.slot - 1] || best;
+      if (peek) { o.peekRot = (best.side === 'L' ? -1 : 1) * peek.tilt; }
       o.form = {
         x: (best.form.x + partner.form.x) / 2,
         y: (best.form.y + partner.form.y) / 2,
@@ -470,13 +512,17 @@
     var decors = objects.filter(function (o) { return o.kind === 'decor'; });
 
     // Arrive: floaters first, then alternate left/right, top to bottom
-    var arriveOrder = cups.slice().sort(function (a, b) {
+    var travellers = cups.filter(function (o) { return !o.late; });
+    var arriveOrder = travellers.slice().sort(function (a, b) {
       return (b.floater ? 1 : 0) - (a.floater ? 1 : 0) || a.laneRow - b.laneRow || (a.side === b.side ? 0 : a.side < b.side ? -1 : 1) || a.slot - b.slot;
     });
-    arriveOrder.forEach(function (o, i) { o.arriveWin = staggered(arrive, i, cups.length, CONFIG.stagger.arrive); });
+    arriveOrder.forEach(function (o, i) { o.arriveWin = staggered(arrive, i, travellers.length, CONFIG.stagger.arrive); });
 
     var gridOrder = cups.slice().sort(function (a, b) { return a.row - b.row || a.col - b.col; });
-    gridOrder.forEach(function (o, i) { o.fillWin = staggered(fill, i, cups.length, CONFIG.stagger.fill); });
+    var fillOrder = gridOrder.filter(function (o) { return !o.late; });
+    fillOrder.forEach(function (o, i) { o.fillWin = staggered(fill, i, fillOrder.length, CONFIG.stagger.fill); });
+    // Late cups arrive already filled
+    cups.forEach(function (o) { if (o.late) { o.arriveWin = [1, 1]; o.fillWin = [0, 0]; } });
     decors.forEach(function (o, i) { o.decorWin = staggered(decor, i, decors.length, CONFIG.stagger.decor); });
 
     // Land: row by row, decor last
@@ -508,8 +554,10 @@
       if (!o.target || !o.form) { continue; }
       var x, y, size, rz = 0, move, opacity = 1;
 
+      var wait = 0; // 1 while waiting in the lane (peek look on phones)
       if (o.kind === 'cup') {
-        var a = easeInOut(progress(p, o.arriveWin));
+        var a = o.late ? 0 : easeInOut(progress(p, o.arriveWin));
+        wait = a;
         var sy = o.start.y;
         if (o.floater && a < 1) {
           var bob = Math.sin(now * 0.0011 + o.phase);
@@ -529,6 +577,7 @@
         size = o.form.size * (1 + 0.6 * (1 - d));
         opacity = clamp01(d * 2.5);
         move = 1 - d;
+        wait = 1;
       }
 
       // Landing: blend toward the table spot (which moves with the page)
@@ -539,15 +588,20 @@
       size = lerp(size, o.L, l);
       move = Math.max(move, lift);
       var air = 1 - l;
+      if (o.late && l <= 0) { opacity = 0; } // stays hidden until it flies in
+      // Peek look fades away as the object leaves the lane
+      var peekAmount = wait * air;
+      opacity *= 1 - (1 - o.peekOpacity) * peekAmount;
 
       var scale = (size / o.L) * (tilt ? 1 + 0.12 * air : 1);
       var amount = 0.5 * air + 0.5 * move;
       var rx = tilt ? o.tiltX * amount : 0;
       var ry = tilt ? o.tiltY * amount : 0;
       if (!tilt) { rz = 0; }
+      rz += o.peekRot * peekAmount;
 
       o.el.style.transform = 'translate3d(' + f2(x - o.L / 2) + 'px,' + f2(y - o.L / 2) + 'px,0) scale(' + Math.round(scale * 1000) / 1000 + ')';
-      if (o.kind === 'decor') { o.el.style.opacity = f2(opacity); }
+      o.el.style.opacity = f2(opacity);
       o.body.style.transform = 'rotateX(' + f2(rx) + 'deg) rotateY(' + f2(ry) + 'deg) rotateZ(' + f2(rz) + 'deg)';
       // Shadow: long and soft while flying, short and tight once landed
       o.shadow.style.transform = 'translate3d(' + f2(o.L * (0.02 + 0.16 * air)) + 'px,' + f2(o.L * (0.04 + 0.26 * air)) + 'px,0) scale(' + f2(0.96 + 0.1 * air) + ')';
