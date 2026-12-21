@@ -11,7 +11,8 @@
     6. Hero
     7. Packages
     7b. Menu
-    7c. Sliders (packages and menu, phones and tablets)
+    7c. Sliders (packages, menu, portfolio — phones and tablets)
+    7d. Portfolio
     8. Inquiry
     9. Our Story
    10. Footer
@@ -611,6 +612,58 @@ a {
 .slider-dots__dot[aria-current="true"]::before {
   background: var(--color-accent);
   transform: scale(1.25);
+}
+
+
+/* ------------------------------------------------------------------
+   7d. PORTFOLIO — photos of past grazing tables
+   Phones/tablets: swipe slider (block 7c). Desktop: three per row.
+   ------------------------------------------------------------------ */
+.portfolio-item {
+  margin: 0;
+}
+
+.portfolio-item__image {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover; /* any photo shape is cropped to 4:5 */
+  background: var(--color-line);
+}
+
+.portfolio-item__caption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin-top: 0.9rem;
+  text-align: center;
+}
+
+.portfolio-item__title {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+
+.portfolio-item__meta {
+  color: var(--color-muted);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 61.9375rem) {
+  .portfolio__grid.slider > .portfolio-item {
+    width: min(78vw, 22rem);
+  }
+}
+
+@media (min-width: 62rem) {
+  .portfolio__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(2rem, 3.5vw, 3rem);
+  }
 }
 
 

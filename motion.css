@@ -190,6 +190,11 @@
    the @supports part.
    ------------------------------------------------------------------ */
 @media (max-width: 37.4375rem) {
+  /* Menu: one big platter at a time, the next one peeking in */
+  .menu-group__list.slider > .menu-item {
+    width: min(64vw, 17rem);
+  }
+
   /* Menu: each dish becomes its own small framed tile */
   .menu-item {
     padding: 0.5rem 0.5rem 0.85rem;

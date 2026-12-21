@@ -236,6 +236,75 @@
 
 
     <!-- ============================================================
+         2c. PORTFOLIO — grazing tables you have done
+         To add a photo: save it as images/portfolio/event-1.jpg,
+         event-2.jpg, … (portrait 4:5, about 800 × 1000 px).
+         Until it exists, a placeholder shows.
+         Change the caption and the alt text of each photo.
+         To add an event: copy one whole <figure> block and give it
+         the next number. To remove one: delete its <figure>.
+         Phones and tablets: a swipe slider. Desktop: a grid.
+         ============================================================ -->
+    <section id="portfolio" class="section portfolio" aria-labelledby="portfolio-title">
+      <div id="portfolio-inner" class="section__inner layer-content">
+
+        <header id="portfolio-head" class="section__head fade-in">
+          <p class="eyebrow">Portfolio</p>
+          <h2 id="portfolio-title" class="section__title">Past Tables</h2>
+          <span class="rule" aria-hidden="true"></span>
+          <p id="portfolio-lead" class="section__lead">[One short line: a few of the tables we have set for weddings, birthdays and gatherings.]</p>
+        </header>
+
+        <div id="portfolio-grid" class="portfolio__grid slider fade-in" data-slider="Portfolio">
+          <figure id="portfolio-item-1" class="portfolio-item">
+            <img class="portfolio-item__image" src="images/portfolio/event-1.jpg" onerror="this.onerror=null; this.src='images/portfolio/placeholder.svg';" alt="[Describe event 1: e.g. grazing table for a 60-guest wedding]" width="800" height="1000" loading="lazy" decoding="async">
+            <figcaption class="portfolio-item__caption">
+              <span class="portfolio-item__title">[Event 1 name]</span>
+              <span class="portfolio-item__meta">[Guests · Place]</span>
+            </figcaption>
+          </figure>
+          <figure id="portfolio-item-2" class="portfolio-item">
+            <img class="portfolio-item__image" src="images/portfolio/event-2.jpg" onerror="this.onerror=null; this.src='images/portfolio/placeholder.svg';" alt="[Describe event 2: e.g. grazing table for a 60-guest wedding]" width="800" height="1000" loading="lazy" decoding="async">
+            <figcaption class="portfolio-item__caption">
+              <span class="portfolio-item__title">[Event 2 name]</span>
+              <span class="portfolio-item__meta">[Guests · Place]</span>
+            </figcaption>
+          </figure>
+          <figure id="portfolio-item-3" class="portfolio-item">
+            <img class="portfolio-item__image" src="images/portfolio/event-3.jpg" onerror="this.onerror=null; this.src='images/portfolio/placeholder.svg';" alt="[Describe event 3: e.g. grazing table for a 60-guest wedding]" width="800" height="1000" loading="lazy" decoding="async">
+            <figcaption class="portfolio-item__caption">
+              <span class="portfolio-item__title">[Event 3 name]</span>
+              <span class="portfolio-item__meta">[Guests · Place]</span>
+            </figcaption>
+          </figure>
+          <figure id="portfolio-item-4" class="portfolio-item">
+            <img class="portfolio-item__image" src="images/portfolio/event-4.jpg" onerror="this.onerror=null; this.src='images/portfolio/placeholder.svg';" alt="[Describe event 4: e.g. grazing table for a 60-guest wedding]" width="800" height="1000" loading="lazy" decoding="async">
+            <figcaption class="portfolio-item__caption">
+              <span class="portfolio-item__title">[Event 4 name]</span>
+              <span class="portfolio-item__meta">[Guests · Place]</span>
+            </figcaption>
+          </figure>
+          <figure id="portfolio-item-5" class="portfolio-item">
+            <img class="portfolio-item__image" src="images/portfolio/event-5.jpg" onerror="this.onerror=null; this.src='images/portfolio/placeholder.svg';" alt="[Describe event 5: e.g. grazing table for a 60-guest wedding]" width="800" height="1000" loading="lazy" decoding="async">
+            <figcaption class="portfolio-item__caption">
+              <span class="portfolio-item__title">[Event 5 name]</span>
+              <span class="portfolio-item__meta">[Guests · Place]</span>
+            </figcaption>
+          </figure>
+          <figure id="portfolio-item-6" class="portfolio-item">
+            <img class="portfolio-item__image" src="images/portfolio/event-6.jpg" onerror="this.onerror=null; this.src='images/portfolio/placeholder.svg';" alt="[Describe event 6: e.g. grazing table for a 60-guest wedding]" width="800" height="1000" loading="lazy" decoding="async">
+            <figcaption class="portfolio-item__caption">
+              <span class="portfolio-item__title">[Event 6 name]</span>
+              <span class="portfolio-item__meta">[Guests · Place]</span>
+            </figcaption>
+          </figure>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ============================================================
          3. SUBMIT AN INQUIRY — short text + large button
          REPLACE the href below with your [inquiry form link].
          (The same link is used again in the footer.)

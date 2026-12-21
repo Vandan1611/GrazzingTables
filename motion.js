@@ -32,12 +32,12 @@
 
     // Pieces on one platter, and how many rows they sit in.
     // Change it for every dish here, or for one dish below.
-    pieces: 12,
+    pieces: 9,
     rows: 3,
 
     // Per-dish settings. The name matches data-dish in index.html and
     // the photo file: images/motion/piece-<name>.png
-    // Example: 'lassi': { pieces: 9, rows: 3 }
+    // Example: 'lassi': { pieces: 6, rows: 2 }
     dishes: {
       'vada-pav': {}, 'dabeli': {}, 'puff': {}, 'veggie-puff': {},
       'manchurian': {}, 'noodles': {}, 'pasta': {},
@@ -168,8 +168,16 @@
      little closer together and slightly smaller than front rows.
      Positions are percentages, so a platter works at any size.
      ---------------------------------------------------------------- */
-  var ROW_BACK = { base: 47, half: 25, scale: 0.84 };  // % of platter height / width
-  var ROW_FRONT = { base: 75, half: 31, scale: 1 };
+  // Piece size: share of the platter width one front-row piece takes, and
+  // how much neighbouring pieces may overlap (1 = just touching).
+  var PIECE_MAX = 30;
+  var PIECE_OVERLAP = 1.25;
+  // Rows, back and front. base = where the pieces stand (% of platter height).
+  // half = how far the outer pieces sit from the centre (% of platter width):
+  // smaller = more empty rim on the sides. Keep half + PIECE_MAX / 2 under
+  // about 38 (front) so the pieces stay inside the platter.
+  var ROW_BACK = { base: 50, half: 20, scale: 0.84 };
+  var ROW_FRONT = { base: 77, half: 24, scale: 1 };
 
   function pieceSlots(count, rows) {
     var slots = [];
@@ -182,7 +190,7 @@
       var base = lerp(ROW_BACK.base, ROW_FRONT.base, t);
       var half = lerp(ROW_BACK.half, ROW_FRONT.half, t);
       var spacing = perRow > 1 ? (2 * half) / (perRow - 1) : 30;
-      var width = Math.min(26, spacing * 1.2) * lerp(ROW_BACK.scale, ROW_FRONT.scale, t) / ROW_FRONT.scale;
+      var width = Math.min(PIECE_MAX * lerp(ROW_BACK.scale, ROW_FRONT.scale, t), spacing * PIECE_OVERLAP);
       for (var c = 0; c < inRow; c++) {
         slots.push({
           x: 50 + (c - (inRow - 1) / 2) * spacing,

@@ -36,9 +36,10 @@ Most changes are a name in `index.html` or a photo dropped into a folder. Photos
 | What | Where | How |
 |---|---|---|
 | Dish names | `index.html`, block `2b. MENU` | Change the text inside each `<h4 class="menu-item__name">` |
-| Dish photos | `images/motion/` | One single piece per dish, cut out: `piece-vada-pav.png`, `piece-dabeli.png`, … The platter in each menu tile fills with 12 of them |
+| Dish photos | `images/motion/` | One single piece per dish, cut out: `piece-vada-pav.png`, `piece-dabeli.png`, … The platter in each menu tile fills with 9 of them |
 | Add or remove a dish | `index.html`, block `2b. MENU` | Copy or delete one whole `<li class="menu-item">` block, then change its `data-dish` name and `<h4>` text (see [Pieces per platter](#pieces-per-platter-and-the-dish-names)) |
 | Sliders | Automatic | On phones and tablets (under 992 px), Packages and each menu group become swipe sliders with dots. Desktop shows normal grids. To turn a row into a normal grid, remove `slider` from its `class` and delete its `data-slider` attribute |
+| Portfolio photos | `images/portfolio/` | Save as `event-1.jpg`, `event-2.jpg`, … (portrait 4:5, about 800 × 1000 px). Edit each caption and `alt` text in `index.html`, block `2c. PORTFOLIO`. Copy or delete a `<figure>` to add or remove an event |
 | Packages | `index.html`, block `2. PACKAGES` | Each card says "Choose any 2 / 3 / 4 items". Edit the text, list lines and `[$000]` prices |
 | Empty platter | `images/motion/platter.png` | One empty rectangular platter, cut out (see [Swap in real photos](#swap-in-real-photos)) |
 | Footer display | `images/motion/table-final.jpg` | Your finished display, shot vertically (4:5). The platters settle on the risers, then fade into this photo. Which dish sits on which riser: see [The risers](#the-risers-in-the-footer) |
@@ -103,6 +104,7 @@ Every section, image and button has its own `id` and a class name. Use the ids t
 | 1b | Hero | `hero` | Service area, name, tagline, description, "View packages" link |
 | 2 | Packages | `packages` | Heading and three cards: `package-1`, `package-2`, `package-3` |
 | 2b | Menu | `menu` | Dish groups `menu-savory`, `menu-desserts`, `menu-beverages` |
+| 2c | Portfolio | `portfolio` | Photos of past tables `portfolio-item-1` … `portfolio-item-6` |
 | 3 | Inquiry | `inquire` | Short text and the large button `inquiry-button` |
 | 4 | Our Story | `story` | Text plus photos `story-image-1` and `story-image-2` |
 | 5 | Footer | `site-footer` | Riser display `footer-display`, text panel `footer-panel`, button `footer-inquiry-button`, contact list |
@@ -183,7 +185,7 @@ The animation tells the story of your real display: platters fill up in the menu
 
 | Section | What happens |
 |---|---|
-| Menu | Each dish tile shows an empty platter, seen at a 3/4 angle. As you scroll, 12 pieces drop onto it one by one, back row first, in 3 rows of 4 |
+| Menu | Each dish tile shows an empty platter, seen at a 3/4 angle. As you scroll, 9 pieces drop onto it one by one, back row first, in 3 rows of 3 |
 | Footer | Filled platters fly in from the sides and settle onto three risers at different heights, lowest riser first. Then your final display photo (`table-final.jpg`) fades in and the platters fade into it |
 
 The scroll position drives everything, so scrolling back up empties the platters again. With "reduce motion" turned on in the system settings, nothing moves: the menu shows full platters and the footer shows the finished display.
@@ -211,12 +213,12 @@ Shooting tips, so everything fits together:
 At the top of `motion.js`:
 
 ```js
-pieces: 12,      // pieces on one platter
-rows: 3,         // in this many rows (12 in 3 rows = 4 per row)
+pieces: 9,       // pieces on one platter
+rows: 3,         // in this many rows (9 in 3 rows = 3 per row)
 
 dishes: {
   'vada-pav': {}, 'dabeli': {}, /* … */
-  'lassi': { pieces: 9, rows: 3 }   // example: a different count for one dish
+  'lassi': { pieces: 6, rows: 2 }   // example: a different count for one dish
 },
 ```
 
@@ -337,7 +339,7 @@ Styles are written for phones first. Two breakpoints add the wider layouts at th
 |---|---|
 | Under 768 px | Header stacks: name on top, links below. Cards stack in one column, narrower than the screen. Story text sits above the two photos. |
 | Under 600 px | Cards and menu tiles look frosted; each menu tile is framed. The footer display (4:5) runs full width above the panel. |
-| Under 992 px | Packages and each menu group (Savory, Desserts, Beverages) are swipe sliders with dots. |
+| Under 992 px | Packages, each menu group (Savory, Desserts, Beverages) and the Portfolio are swipe sliders with dots. |
 | 768 px and up | Header becomes one row: name left, links right. Footer panel gets more padding. |
 | 992 px and up | Three package cards side by side with wide gaps. Story text on the left, photos on the right. Footer display on the left, panel on the right (below 992 px the display sits above the panel). |
 
