@@ -11,6 +11,7 @@
     6. Hero
     7. Packages
     7b. Menu
+    7c. Sliders (packages and menu, phones and tablets)
     8. Inquiry
     9. Our Story
    10. Footer
@@ -530,6 +531,90 @@ a {
     --menu-columns: 4;
     --menu-gap: clamp(2rem, 3.5vw, 3rem);
   }
+}
+
+
+/* ------------------------------------------------------------------
+   7c. SLIDERS — packages and each menu group, under 992px wide
+   Any element with class "slider" becomes a swipe row that snaps to
+   each card. The next card peeks in to show there is more.
+   script.js (block 6) adds the dots below each slider.
+   Desktop keeps the normal grids.
+   ------------------------------------------------------------------ */
+@media (max-width: 61.9375rem) {
+  .slider {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 1rem;
+    /* run edge to edge, but line up with the page margin */
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 0.25rem var(--gutter) 0.5rem;
+    scroll-padding-inline: var(--gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .slider::-webkit-scrollbar {
+    display: none;
+  }
+
+  .slider > * {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+
+  /* Centers a short row (e.g. two desserts) without cutting off a long one */
+  .slider > :first-child { margin-left: auto; }
+  .slider > :last-child  { margin-right: auto; }
+
+  .packages__grid.slider > .package-card {
+    width: min(80vw, 21rem);
+  }
+
+  .menu-group__list.slider > .menu-item {
+    width: min(40vw, 14rem); /* two fit, the third peeks in */
+  }
+}
+
+/* Dots under a slider (hidden when everything already fits) */
+.slider-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+  margin-top: 1rem;
+}
+
+.slider-dots[hidden] {
+  display: none;
+}
+
+.slider-dots__dot {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;            /* comfortable tap target */
+  height: 1.75rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.slider-dots__dot::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--color-line);
+  transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.slider-dots__dot[aria-current="true"]::before {
+  background: var(--color-accent);
+  transform: scale(1.25);
 }
 
 

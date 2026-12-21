@@ -7,7 +7,8 @@
     3. Inquiry log   — counts clicks on the Inquiry buttons
     4. Fade-in       — gentle fade for text as it enters the screen
     5. Footer year
-    6. Start
+    6. Sliders      — dots under the swipe sliders (packages, menu)
+    7. Start
 
    NOTE: there are NO scroll animations here on purpose.
    The later scroll animation should draw inside #motion-layer.
@@ -197,12 +198,93 @@
 
 
   /* ----------------------------------------------------------------
-     6. START — the script tag uses "defer", so the page is ready here
+     6. SLIDERS — dots under each swipe slider
+     The swiping itself is plain CSS (styles.css, block 7c). This adds
+     one dot per card: it shows where you are and jumps on tap.
+     Dots hide when every card already fits (e.g. on desktop).
+     ---------------------------------------------------------------- */
+  function initSliders() {
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    document.querySelectorAll('[data-slider]').forEach(function (track) {
+      var items = Array.prototype.slice.call(track.children);
+      if (items.length < 2) { return; }
+      var name = track.getAttribute('data-slider');
+
+      var dots = document.createElement('div');
+      dots.className = 'slider-dots';
+      dots.setAttribute('aria-label', name + ' slider');
+      var buttons = items.map(function (item, i) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'slider-dots__dot';
+        button.setAttribute('aria-label', name + ': show ' + (i + 1) + ' of ' + items.length);
+        button.addEventListener('click', function () {
+          var padding = parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0;
+          var left = item.getBoundingClientRect().left - track.getBoundingClientRect().left + track.scrollLeft - padding;
+          track.scrollTo({ left: left, behavior: reduceMotion ? 'auto' : 'smooth' });
+        });
+        dots.appendChild(button);
+        return button;
+      });
+      track.parentNode.insertBefore(dots, track.nextSibling);
+
+      var current = -1;
+      function setActive() {
+        var index = 0;
+        if (track.scrollLeft >= track.scrollWidth - track.clientWidth - 2) {
+          index = items.length - 1; // scrolled to the end
+        } else {
+          var padding = parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0;
+          var start = track.getBoundingClientRect().left + padding;
+          var best = Infinity;
+          items.forEach(function (item, i) {
+            var distance = Math.abs(item.getBoundingClientRect().left - start);
+            if (distance < best) { best = distance; index = i; }
+          });
+        }
+        if (index === current) { return; }
+        current = index;
+        buttons.forEach(function (button, i) {
+          if (i === index) { button.setAttribute('aria-current', 'true'); }
+          else { button.removeAttribute('aria-current'); }
+        });
+      }
+
+      function update() {
+        var scrollable = track.scrollWidth > track.clientWidth + 2;
+        dots.hidden = !scrollable;
+        if (scrollable) {
+          track.setAttribute('tabindex', '0'); // arrow keys scroll it
+          track.setAttribute('aria-label', name + ', swipe for more');
+        } else {
+          track.removeAttribute('tabindex');
+          track.removeAttribute('aria-label');
+        }
+        current = -1;
+        setActive();
+      }
+
+      var queued = false;
+      track.addEventListener('scroll', function () {
+        if (queued) { return; }
+        queued = true;
+        window.requestAnimationFrame(function () { queued = false; setActive(); });
+      }, { passive: true });
+      window.addEventListener('resize', update, { passive: true });
+      update();
+    });
+  }
+
+
+  /* ----------------------------------------------------------------
+     7. START — the script tag uses "defer", so the page is ready here
      ---------------------------------------------------------------- */
   applyContent();
   initInquiryLog();
   initFadeIn();
   initFooterYear();
+  initSliders();
 
   // Small public handle for the console and for later code
   window.Site = {

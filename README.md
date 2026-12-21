@@ -38,6 +38,7 @@ Most changes are a name in `index.html` or a photo dropped into a folder. Photos
 | Dish names | `index.html`, block `2b. MENU` | Change the text inside each `<h4 class="menu-item__name">` |
 | Dish photos | `images/menu/` | Save as the name in that dish's `src`, for example `images/menu/vada-pav.jpg` (square, about 600 × 600 px) |
 | Add or remove a dish | `index.html`, block `2b. MENU` | Copy or delete one whole `<li class="menu-item">` block, then change its name and `src` |
+| Sliders | Automatic | On phones and tablets (under 992 px), Packages and each menu group become swipe sliders with dots. Desktop shows normal grids. To turn a row into a normal grid, remove `slider` from its `class` and delete its `data-slider` attribute |
 | Packages | `index.html`, block `2. PACKAGES` | Each card says "Choose any 2 / 3 / 4 items". Edit the text, list lines and `[$000]` prices |
 | Cups that fly in | `images/motion/` | `cup-empty.png` plus one filled cup per dish: `item-vada-pav.png`, `item-dabeli.png`, … (see [Swap in real photos](#swap-in-real-photos)) |
 | Footer grazing table | `images/motion/table-final.jpg` | Your photo of the finished grazing table. The flying cups land on the table, then fade into this photo |
@@ -332,7 +333,8 @@ Styles are written for phones first. Two breakpoints add the wider layouts at th
 | Width | What changes |
 |---|---|
 | Under 768 px | Header stacks: name on top, links below. Cards stack in one column, narrower than the screen. Story text sits above the two photos. |
-| Under 600 px | The scroll animation uses a smaller 3 × 3 table with fewer, smaller objects. |
+| Under 600 px | The scroll animation uses a smaller 3 × 3 table with fewer, smaller objects, peeking from the edges. Cards and menu tiles look frosted. |
+| Under 992 px | Packages and each menu group (Savory, Desserts, Beverages) are swipe sliders with dots. |
 | 768 px and up | Header becomes one row: name left, links right. Footer panel gets more padding. |
 | 992 px and up | Three package cards side by side with wide gaps. Story text on the left, photos on the right. Footer table on the left, panel on the right (below 992 px the table sits above the panel). |
 

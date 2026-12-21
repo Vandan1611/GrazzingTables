@@ -80,6 +80,8 @@
          2. PACKAGES — three cards: choose 2, 3 or 4 menu items
          To edit a card: change the text inside it.
          To add a card: copy one whole <article> block.
+         Phones and tablets: the cards become a swipe slider
+         (class "slider", see styles.css block 7c).
          ============================================================ -->
     <section id="packages" class="section packages" aria-labelledby="packages-title">
       <div id="packages-inner" class="section__inner layer-content">
@@ -91,7 +93,7 @@
           <p id="packages-lead" class="section__lead">Pick a package, then choose your favourites from the menu below.</p>
         </header>
 
-        <div id="packages-grid" class="packages__grid">
+        <div id="packages-grid" class="packages__grid slider" data-slider="Packages">
 
           <!-- Package 1 -->
           <article id="package-1" class="package-card fade-in" aria-labelledby="package-1-name">
@@ -153,6 +155,7 @@
          Until the photo exists, a placeholder shows.
          To add a dish: copy one whole <li class="menu-item"> block.
          To add a group: copy one whole <div class="menu-group"> block.
+         Phones and tablets: each group becomes its own swipe slider.
          ============================================================ -->
     <section id="menu" class="section menu" aria-labelledby="menu-title">
       <div id="menu-inner" class="section__inner layer-content">
@@ -166,7 +169,7 @@
 
         <div id="menu-savory" class="menu-group fade-in">
           <h3 class="menu-group__title">Savory</h3>
-          <ul class="menu-group__list">
+          <ul class="menu-group__list slider" data-slider="Savory">
             <li class="menu-item">
               <img class="menu-item__image" src="images/menu/vada-pav.jpg" onerror="this.onerror=null; this.src='images/menu/placeholder.svg';" alt="" width="600" height="600" loading="lazy" decoding="async">
               <h4 class="menu-item__name">Vada Pav</h4>
@@ -200,7 +203,7 @@
 
         <div id="menu-desserts" class="menu-group fade-in">
           <h3 class="menu-group__title">Desserts</h3>
-          <ul class="menu-group__list">
+          <ul class="menu-group__list slider" data-slider="Desserts">
             <li class="menu-item">
               <img class="menu-item__image" src="images/menu/gulab-jamun.jpg" onerror="this.onerror=null; this.src='images/menu/placeholder.svg';" alt="" width="600" height="600" loading="lazy" decoding="async">
               <h4 class="menu-item__name">Gulab Jamun</h4>
@@ -214,7 +217,7 @@
 
         <div id="menu-beverages" class="menu-group fade-in">
           <h3 class="menu-group__title">Beverages</h3>
-          <ul class="menu-group__list">
+          <ul class="menu-group__list slider" data-slider="Beverages">
             <li class="menu-item">
               <img class="menu-item__image" src="images/menu/lassi.jpg" onerror="this.onerror=null; this.src='images/menu/placeholder.svg';" alt="" width="600" height="600" loading="lazy" decoding="async">
               <h4 class="menu-item__name">Lassi</h4>
