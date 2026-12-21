@@ -927,21 +927,22 @@ a {
 }
 
 
-/* PARTY PEOPLE — faint line drawing in the gap above the Menu heading.
+/* PARTY PEOPLE — faint line drawing in the gap above the Past Tables heading.
    opacity: how strong it is (lower = fainter). width: its size.
    The filter whitens the drawing's grey paper so no box shows. */
-.menu {
+.portfolio {
   position: relative;
+  /* the drawing's height (32vw) plus the usual gap below it */
+  padding-top: calc(32vw + var(--section-space));
 }
 
-.menu::before {
+.portfolio::before {
   content: "";
   position: absolute;
-  top: 0;          /* centred on the line between Packages and Menu, */
-  left: 50%;       /* so the space above and below it is equal */
-  width: min(80%, 30rem);
+  top: 0;          /* edge to edge across the top of the section; the space */
+  left: 0;         /* above (end of Menu) and below it is the same */
+  width: 100%;
   aspect-ratio: 736 / 236;
-  transform: translate(-50%, -50%);
   background: url("images/party-people.jpg") center / contain no-repeat;
   filter: brightness(1.08) contrast(1.1);
   opacity: 0.45;
