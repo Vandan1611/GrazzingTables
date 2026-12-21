@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <title>Placeholder: one piece of gulab-jamun, 3/4 view</title>
+  <path d="M44 120 Q100 186 156 120 Z" fill="#FFFFFF" stroke="#D9D4C9" stroke-width="3"/>
+  <ellipse cx="100" cy="120" rx="56" ry="13" fill="#E8C98A"/>
+  <circle cx="100" cy="104" r="30" fill="#7A3A1E"/>
+  <circle cx="90" cy="94" r="8" fill="#FFFFFF" opacity="0.25"/>
+</svg>

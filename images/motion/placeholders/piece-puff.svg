@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <title>Placeholder: one piece of puff, 3/4 view</title>
+  <ellipse cx="100" cy="160" rx="72" ry="14" fill="#C9A15A" opacity="0.5"/>
+  <path d="M34 150 L60 76 L172 76 L158 150 Z" fill="#E8C27A"/>
+  <path d="M40 132 L164 132 M48 112 L168 112 M54 94 L170 94" stroke="#CBA15A" stroke-width="4"/>
+  <path d="M64 82 L150 82" stroke="#FFF3D6" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+</svg>

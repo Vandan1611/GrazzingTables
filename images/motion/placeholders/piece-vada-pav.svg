@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <title>Placeholder: one piece of vada-pav, 3/4 view</title>
+  <ellipse cx="100" cy="150" rx="74" ry="26" fill="#E8B45A" opacity="0.85"/>
+  <rect x="30" y="118" width="140" height="18" rx="9" fill="#E9D9B5"/>
+  <path d="M34 122 Q100 30 166 122 Z" fill="#E8B45A"/>
+  <ellipse cx="100" cy="124" rx="48" ry="10" fill="#E2A23A"/><path d="M60 126 Q100 136 142 122" stroke="#3F8A3A" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <path d="M62 84 Q90 62 120 66" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.35"/>
+</svg>

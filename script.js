@@ -272,6 +272,15 @@
         window.requestAnimationFrame(function () { queued = false; setActive(); });
       }, { passive: true });
       window.addEventListener('resize', update, { passive: true });
+      // Safari on iPhone lays the page out again after this script runs,
+      // without a resize event: re-check whenever the slider or a card
+      // changes size, and once the page (fonts, photos) has loaded.
+      window.addEventListener('load', update);
+      if ('ResizeObserver' in window) {
+        var observer = new ResizeObserver(update);
+        observer.observe(track);
+        items.forEach(function (item) { observer.observe(item); });
+      }
       update();
     });
   }

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <title>Placeholder: empty rectangular platter, 3/4 view</title>
+  <!-- soft shadow -->
+  <ellipse cx="300" cy="372" rx="272" ry="20" fill="#2A2926" opacity="0.10"/>
+  <!-- front edge (thickness) -->
+  <path d="M28 330 L572 330 L566 356 L34 356 Z" fill="#E4E1DA"/>
+  <!-- top surface -->
+  <path d="M92 112 L508 112 L572 330 L28 330 Z" fill="#FBFAF7" stroke="#D9D4C9" stroke-width="3"/>
+  <!-- inner well -->
+  <path d="M118 134 L482 134 L536 310 L64 310 Z" fill="#F3F1EC" stroke="#E2DED4" stroke-width="2"/>
+  <!-- shine -->
+  <path d="M104 122 L300 122" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.9"/>
+</svg>

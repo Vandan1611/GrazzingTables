@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <title>Placeholder: one piece of dabeli, 3/4 view</title>
+  <ellipse cx="100" cy="150" rx="74" ry="26" fill="#D99A4E" opacity="0.85"/>
+  <rect x="30" y="118" width="140" height="18" rx="9" fill="#C0503A"/>
+  <path d="M34 122 Q100 30 166 122 Z" fill="#D99A4E"/>
+  <circle cx="72" cy="126" r="5" fill="#B3263A"/><circle cx="96" cy="129" r="5" fill="#B3263A"/><circle cx="122" cy="126" r="5" fill="#B3263A"/><circle cx="142" cy="124" r="4" fill="#E8C76A"/>
+  <path d="M62 84 Q90 62 120 66" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.35"/>
+</svg>

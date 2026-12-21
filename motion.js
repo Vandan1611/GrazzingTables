@@ -1,20 +1,24 @@
 /* ==================================================================
-   MOTION — "the table builds as you scroll"
+   MOTION — platters fill in the menu, then settle on the risers
    Plain JavaScript, no libraries. Styles are in motion.css.
+   Mobile first: the same story on every screen, desktop scales up.
 
-   Small objects (cups, fillings, flowers) move across the page as
-   the visitor scrolls and assemble into a finished table in the
-   footer (#footer-table). Scroll position drives everything, so
-   scrolling back up plays it in reverse.
+   1. MENU: each dish tile shows an empty platter (3/4 view). As you
+      scroll, its pieces drop in one by one, row by row (back row first).
+   2. FOOTER: filled platters fly in from the sides and settle onto
+      the tiered risers. Then your final display photo fades in.
+
+   Scroll position drives everything, so scrolling back up plays it
+   in reverse.
 
    CONTENTS
-    1. CONFIG       <- change the grid, items, flowers, timing here
+    1. CONFIG       <- dishes, piece counts, risers, timing
     2. Helpers
     3. Images       (real photo if it exists, SVG placeholder if not)
-    4. Build        (creates the objects)
-    5. Measure      (where everything goes on this screen size)
-    6. Render       (runs on scroll, inside requestAnimationFrame)
-    7. Reduced motion: the finished table, standing still
+    4. Platters     (builds one platter with its pieces)
+    5. Build        (menu tiles and footer platters)
+    6. Measure      (where everything is on this screen size)
+    7. Render       (runs on scroll, inside requestAnimationFrame)
     8. Start
    ================================================================== */
 (function () {
@@ -26,115 +30,53 @@
      ---------------------------------------------------------------- */
   var CONFIG = {
 
-    // Table grid (rows x columns) on screens 600px and wider.
-    grid: { rows: 4, cols: 4 },
+    // Pieces on one platter, and how many rows they sit in.
+    // Change it for every dish here, or for one dish below.
+    pieces: 12,
+    rows: 3,
 
-    // Which item sits in each grid cell, row by row (top row first).
-    // Names must exist in "items" below. Use '' for an empty cell.
-    // If the grid is bigger than this list, the pattern repeats.
-    layout: [
-      ['vada-pav',    'dabeli',     'lassi',    'puff'],
-      ['manchurian',  'gulab-jamun', 'noodles', 'veggie-puff'],
-      ['pasta',       'cupcake',    'chaas',    'vada-pav'],
-      ['dabeli',      'noodles',    'gulab-jamun', 'manchurian']
-    ],
-
-    // The items. By default each name uses these files:
-    //   filled cup: images/motion/item-<name>.png  (e.g. item-vada-pav.png)
-    //   empty cup:  images/motion/cup-empty.png (shared by all items)
-    // To give one item its own empty cup or file, set
-    //   { empty: 'images/motion/cup-tall.png', filled: 'images/motion/my-file.png' }
-    // Names: lowercase, words joined with "-" (they become file names).
-    items: {
-      // Savory
+    // Per-dish settings. The name matches data-dish in index.html and
+    // the photo file: images/motion/piece-<name>.png
+    // Example: 'lassi': { pieces: 9, rows: 3 }
+    dishes: {
       'vada-pav': {}, 'dabeli': {}, 'puff': {}, 'veggie-puff': {},
       'manchurian': {}, 'noodles': {}, 'pasta': {},
-      // Desserts
       'gulab-jamun': {}, 'cupcake': {},
-      // Beverages
       'lassi': {}, 'chaas': {}
     },
 
-    // Flowers and other decor: images/motion/decor-<name>.png
-    decorTypes: {
-      flower: {}
+    // When a menu platter fills: it starts when the top of the platter
+    // reaches 90% down the screen and is full when it reaches 35%.
+    fill: { from: 0.9, to: 0.35 },
+    pieceShare: 0.3, // how much of the fill each piece takes (rest = gap between drops)
+
+    // The footer display (portrait 4:5): three risers, top to bottom.
+    //   y:        where the platters sit, as a share of the display height
+    //   from, to: the width of that riser, as shares of the display width
+    //   dishes:   which platters sit on it, left to right
+    // These match the placeholder risers. When your real risers or
+    // final photo are in place, nudge y/from/to so the platters line up.
+    display: {
+      platterWidth: 0.3, // one platter, as a share of the display width
+      risers: [
+        { y: 0.30, from: 0.30, to: 0.70, dishes: ['gulab-jamun'] },
+        { y: 0.56, from: 0.14, to: 0.86, dishes: ['vada-pav', 'dabeli'] },
+        { y: 0.83, from: 0.04, to: 0.96, dishes: ['manchurian', 'noodles', 'cupcake'] }
+      ]
     },
 
-    // Where the decor sits on the table, in grid units.
-    // row 0.5, col 0.5 = the point between the first four cups.
-    decor: [
-      { type: 'flower', row: 0.5, col: 0.5 },
-      { type: 'flower', row: 0.5, col: 2.5 },
-      { type: 'flower', row: 1.5, col: 1.5 },
-      { type: 'flower', row: 2.5, col: 0.5 },
-      { type: 'flower', row: 2.5, col: 2.5 }
-    ],
+    // Footer landing: starts when the footer top enters the screen and
+    // ends when the whole display is on screen.
+    land: { from: { el: '#site-footer', at: 1 }, to: 'display' },
+    landShare: 0.5,
 
-    // Phones (narrower than 600px): fewer, smaller objects.
-    phone: {
-      maxWidth: 599,
-      grid: { rows: 3, cols: 3 },
-      layout: [
-        ['vada-pav',   'dabeli',      'lassi'],
-        ['manchurian', 'gulab-jamun', 'noodles'],
-        ['pasta',      'cupcake',     'chaas']
-      ],
-      decor: [
-        { type: 'flower', row: 0.5, col: 0.5 },
-        { type: 'flower', row: 0.5, col: 1.5 },
-        { type: 'flower', row: 1.5, col: 1.0 }
-      ],
-      floaters: [ { x: 0.07, y: 0.18 }, { x: 0.93, y: 0.8 } ],
-
-      // Only this many cups travel down the page; the rest fly in
-      // from the sides during the footer landing. null = all of them.
-      travellers: 4,
-
-      // While they wait, cups "peek" in from the screen edges, so they
-      // stay clear of the text and photos.
-      //   visible: share of each cup that shows (0.55 = a bit over half)
-      //   tilt:    degrees of tilt, so the cut edge looks intentional
-      //   opacity: how solid the waiting cups look (1 = fully solid)
-      //   size:    cup size in px while waiting
-      peek: { visible: 0.55, tilt: 12, opacity: 0.85, size: 46 }
-    },
-
-    // Empty cups that float in the header/hero before any scrolling.
-    // x and y are fractions of the screen (0 = left/top, 1 = right/bottom).
-    floaters: [
-      { x: 0.07, y: 0.28 }, { x: 0.93, y: 0.4 },
-      { x: 0.1,  y: 0.74 }, { x: 0.9,  y: 0.82 }
-    ],
-
-    // Timing windows for each stage. Each "from"/"to" can be:
-    //   '#section-id'          -> when that element's top reaches anchorAt of the screen
-    //   { el: '#id', at: 1 }   -> same, with its own screen position (1 = bottom edge)
-    //   'table'                -> when the whole footer table is on screen
-    //   a number 0..1          -> a fixed share of the total scroll
-    timing: {
-      arrive: { from: '#packages', to: '#inquire' },               // cups fly in, one by one
-      fill:   { from: '#inquire',  to: '#story' },                 // empty -> filled
-      decor:  { from: '#story',    to: { el: '#site-footer', at: 1 } }, // flowers drop in
-      land:   { from: { el: '#site-footer', at: 1 }, to: 'table' } // everything lands
-    },
-    anchorAt: 0.7,
-
-    // How much of its stage each object takes (rest = gap between them)
-    stagger: { arrive: 0.45, fill: 0.4, decor: 0.5, land: 0.5 },
-
-    // Fly-in style: '3d-tilt' (tilted, bigger, long shadow while flying)
-    // or 'flat' (no tilt, same size, only the shadow lifts).
+    // Fly-in style: '3d-tilt' (tilted, slightly larger, long shadow while
+    // flying) or 'flat' (no tilt, same size, only the shadow moves).
     flyStyle: '3d-tilt',
 
-    // Sizes on the table, as a share of one grid cell
-    cupInCell: 0.8,
-    decorInCell: 0.42,
-    tablePadding: 0.04, // empty border around the grid, as a share of the table width
-
-    // Your real grazing-table photo: images/motion/table-final.jpg.
-    // Once every cup has landed, the photo fades in and (hideObjects: true)
-    // the landed cups fade out, so the finished table is your real photo.
-    // Set hideObjects: false to keep the cups on top of the photo.
+    // images/motion/table-final.jpg fades in once every platter has
+    // settled. hideObjects: true also fades the platters out, so only
+    // your real photo shows.
     finalPhoto: { hideObjects: true },
 
     // File locations
@@ -147,48 +89,34 @@
      2. HELPERS
      ---------------------------------------------------------------- */
   var layer = document.getElementById('motion-layer');
-  var table = document.getElementById('footer-table');
-  if (!layer || !table) { return; }
+  var display = document.getElementById('footer-display');
+  if (!layer || !display) { return; }
 
   var reduceQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function isReduced() { return !!(reduceQuery && reduceQuery.matches); }
 
   function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function easeOutCubic(t) { var u = 1 - t; return 1 - u * u * u; }
-  function easeInOut(t) { return 0.5 - 0.5 * Math.cos(Math.PI * t); }
   function progress(p, win) {
     if (win[1] <= win[0]) { return p >= win[1] ? 1 : 0; }
     return clamp01((p - win[0]) / (win[1] - win[0]));
   }
-  // Object i of n gets its own slice of a stage window
   function staggered(win, i, n, share) {
     var span = win[1] - win[0];
     var d = n > 1 ? span * share : span;
     var s = win[0] + (n > 1 ? (span - d) * i / (n - 1) : 0);
     return [s, s + d];
   }
-  // Same "random" numbers on every visit
   function seeded(i) { var x = Math.sin(i * 12.9898 + 4.1414) * 43758.5453; return x - Math.floor(x); }
+  function f2(n) { return Math.round(n * 100) / 100; }
 
-  function isPhone() { return document.documentElement.clientWidth <= CONFIG.phone.maxWidth; }
-  function isReduced() { return !!(reduceQuery && reduceQuery.matches); }
-
-  // Settings for the current screen size
-  function activeSettings() {
-    var phone = isPhone();
+  function dishSettings(name) {
+    var own = CONFIG.dishes[name] || {};
     return {
-      phone: phone,
-      grid: phone ? CONFIG.phone.grid : CONFIG.grid,
-      layout: phone && CONFIG.phone.layout ? CONFIG.phone.layout : CONFIG.layout,
-      decor: phone && CONFIG.phone.decor ? CONFIG.phone.decor : CONFIG.decor,
-      floaters: phone && CONFIG.phone.floaters ? CONFIG.phone.floaters : CONFIG.floaters
+      pieces: own.pieces || CONFIG.pieces,
+      rows: own.rows || CONFIG.rows
     };
-  }
-
-  function cellItem(layout, r, c) {
-    if (!layout.length) { return ''; }
-    var row = layout[r % layout.length] || [];
-    return row.length ? row[c % row.length] : '';
   }
 
 
@@ -209,416 +137,287 @@
     return imageCache[real];
   }
 
-  function setImage(img, pair) {
-    resolveImage(pair[0], pair[1]).then(function (src) { img.src = src; });
+  function setImage(img, real, placeholder) {
+    resolveImage(real, placeholder).then(function (src) { img.src = src; });
   }
 
-  function emptyCupPair(item) {
-    if (item.empty) { return [item.empty, CONFIG.placeholderFolder + 'cup-empty.svg']; }
-    return [CONFIG.folder + 'cup-empty.png', CONFIG.placeholderFolder + 'cup-empty.svg'];
-  }
-  function filledPair(name, item) {
-    return [item.filled || CONFIG.folder + 'item-' + name + '.png',
-            CONFIG.placeholderFolder + 'item-' + name + '.svg'];
-  }
-  function decorPair(name, type) {
-    return [type.src || CONFIG.folder + 'decor-' + name + '.png',
-            CONFIG.placeholderFolder + 'decor-' + name + '.svg'];
+  var platterFiles = [CONFIG.folder + 'platter.png', CONFIG.placeholderFolder + 'platter.svg'];
+  function pieceFiles(name) {
+    return [CONFIG.folder + 'piece-' + name + '.png', CONFIG.placeholderFolder + 'piece-' + name + '.svg'];
   }
 
-  // Filled cups and decor are not needed on the first screen:
-  // load them once the page has finished loading (or on first scroll).
-  var deferred = [];
-  var deferredStarted = false;
-  function loadLater(img, pair) {
-    if (deferredStarted) { setImage(img, pair); } else { deferred.push([img, pair]); }
+  // Pieces are below the first screen: load them once the page has
+  // loaded, or on the first scroll, whichever comes first.
+  var waiting = [];
+  var started = false;
+  function loadPiece(img, name) {
+    var files = pieceFiles(name);
+    if (started) { setImage(img, files[0], files[1]); } else { waiting.push([img, files]); }
   }
-  function startDeferred() {
-    if (deferredStarted) { return; }
-    deferredStarted = true;
-    deferred.forEach(function (job) { setImage(job[0], job[1]); });
-    deferred = [];
+  function startPieces() {
+    if (started) { return; }
+    started = true;
+    waiting.forEach(function (job) { setImage(job[0], job[1][0], job[1][1]); });
+    waiting = [];
   }
 
 
   /* ----------------------------------------------------------------
-     4. BUILD — one element per cup / flower
+     4. PLATTERS — one platter box (3:2) with its pieces in rows.
+     The platter is seen at a 3/4 angle, so back rows sit higher, a
+     little closer together and slightly smaller than front rows.
+     Positions are percentages, so a platter works at any size.
      ---------------------------------------------------------------- */
-  var objects = [];
-  var settings = null;
-  var modeKey = '';
+  var ROW_BACK = { base: 47, half: 25, scale: 0.84 };  // % of platter height / width
+  var ROW_FRONT = { base: 75, half: 31, scale: 1 };
 
-  function makeImg(className) {
-    var img = document.createElement('img');
-    img.className = 'm-obj__img ' + className;
-    img.alt = '';
-    img.decoding = 'async';
-    img.draggable = false;
-    return img;
-  }
-
-  function makeElement(kind) {
-    var el = document.createElement('div');
-    el.className = 'm-obj m-obj--' + kind;
-    var shadow = document.createElement('div');
-    shadow.className = 'm-obj__shadow';
-    var body = document.createElement('div');
-    body.className = 'm-obj__body';
-    el.appendChild(shadow);
-    el.appendChild(body);
-    return { el: el, shadow: shadow, body: body };
-  }
-
-  // The list of cups and decor for the current settings (no DOM yet)
-  function plan(s) {
-    var list = [];
-    var rows = s.grid.rows, cols = s.grid.cols;
-    for (var r = 0; r < rows; r++) {
-      for (var c = 0; c < cols; c++) {
-        var name = cellItem(s.layout, r, c);
-        if (!name) { continue; }
-        if (!CONFIG.items[name]) {
-          if (window.console) { console.warn('motion.js: unknown item "' + name + '" in layout'); }
-          continue;
-        }
-        list.push({ kind: 'cup', name: name, row: r, col: c });
+  function pieceSlots(count, rows) {
+    var slots = [];
+    var perRow = Math.ceil(count / rows);
+    var left = count;
+    for (var r = 0; r < rows && left > 0; r++) {
+      var inRow = Math.min(perRow, left);
+      left -= inRow;
+      var t = rows > 1 ? r / (rows - 1) : 1;
+      var base = lerp(ROW_BACK.base, ROW_FRONT.base, t);
+      var half = lerp(ROW_BACK.half, ROW_FRONT.half, t);
+      var spacing = perRow > 1 ? (2 * half) / (perRow - 1) : 30;
+      var width = Math.min(26, spacing * 1.2) * lerp(ROW_BACK.scale, ROW_FRONT.scale, t) / ROW_FRONT.scale;
+      for (var c = 0; c < inRow; c++) {
+        slots.push({
+          x: 50 + (c - (inRow - 1) / 2) * spacing,
+          // the piece's base sits on the row line; its box centre is a bit higher
+          y: base - 0.36 * width * 1.5,
+          width: width
+        });
       }
     }
-    s.decor.forEach(function (d) {
-      if (!CONFIG.decorTypes[d.type]) {
-        if (window.console) { console.warn('motion.js: unknown decor type "' + d.type + '"'); }
-        return;
-      }
-      list.push({ kind: 'decor', name: d.type, row: d.row, col: d.col });
-    });
-    return list;
+    return slots;
   }
 
-  function build() {
-    layer.textContent = '';
-    objects = [];
-    settings = activeSettings();
-    table.style.setProperty('--table-aspect', String(settings.grid.cols / settings.grid.rows));
+  // Fills `box` (a .platter element) with the platter and its pieces.
+  // filled: true = pieces already in place (no drop animation).
+  function buildPlatter(box, name, filled) {
+    box.textContent = '';
+    box.classList.add('is-built');
+    if (filled) { box.classList.add('platter--static'); }
 
-    plan(settings).forEach(function (spec, i) {
-      var parts = makeElement(spec.kind);
-      var o = {
-        kind: spec.kind, name: spec.name, row: spec.row, col: spec.col,
-        el: parts.el, shadow: parts.shadow, body: parts.body,
-        tiltX: (seeded(i) > 0.5 ? 1 : -1) * (14 + seeded(i + 7) * 12),
-        tiltY: (seeded(i + 3) > 0.5 ? 1 : -1) * (10 + seeded(i + 11) * 12),
-        phase: seeded(i + 5) * Math.PI * 2
-      };
-      if (spec.kind === 'cup') {
-        var item = CONFIG.items[spec.name];
-        o.empty = makeImg('m-obj__img--empty');
-        o.filled = makeImg('m-obj__img--filled');
-        setImage(o.empty, emptyCupPair(item));
-        loadLater(o.filled, filledPair(spec.name, item));
-        parts.body.appendChild(o.empty);
-        parts.body.appendChild(o.filled);
-      } else {
-        o.img = makeImg('m-obj__img--decor');
-        loadLater(o.img, decorPair(spec.name, CONFIG.decorTypes[spec.name]));
-        parts.body.appendChild(o.img);
-      }
-      objects.push(o);
+    var base = document.createElement('img');
+    base.className = 'platter__base';
+    base.alt = '';
+    base.decoding = 'async';
+    setImage(base, platterFiles[0], platterFiles[1]);
+    box.appendChild(base);
+
+    var s = dishSettings(name);
+    return pieceSlots(s.pieces, s.rows).map(function (slot) {
+      var img = document.createElement('img');
+      img.className = 'platter__piece';
+      img.alt = '';
+      img.decoding = 'async';
+      img.style.left = f2(slot.x) + '%';
+      img.style.top = f2(slot.y) + '%';
+      img.style.width = f2(slot.width) + '%';
+      if (!filled) { img.style.opacity = '0'; }
+      loadPiece(img, name);
+      box.appendChild(img);
+      return img;
     });
-
-    // Cups first, decor on top of them
-    objects.forEach(function (o) { if (o.kind === 'cup') { layer.appendChild(o.el); } });
-    objects.forEach(function (o) { if (o.kind === 'decor') { layer.appendChild(o.el); } });
   }
 
 
   /* ----------------------------------------------------------------
-     5. MEASURE — positions for this screen size.
-     Runs on load, resize, image/font load and page-height changes.
-     Never runs during scrolling (no layout reads while animating).
+     5. BUILD — menu tiles and the footer platters
+     ---------------------------------------------------------------- */
+  var tiles = [];     // menu platters that fill on scroll
+  var flyers = [];    // footer platters that fly onto the risers
+
+  // Every platter on the display, with its spot (shares of the display)
+  function displaySpots() {
+    var spots = [];
+    var w = CONFIG.display.platterWidth;
+    CONFIG.display.risers.forEach(function (riser, level) {
+      var n = riser.dishes.length;
+      var span = riser.to - riser.from;
+      var width = Math.min(w, (span / n) * 0.95);
+      riser.dishes.forEach(function (name, i) {
+        spots.push({ name: name, level: level, x: riser.from + (i + 0.5) * span / n, y: riser.y, width: width });
+      });
+    });
+    return spots;
+  }
+
+  function buildMenu(filled) {
+    tiles = [];
+    document.querySelectorAll('.menu-item[data-dish] .platter').forEach(function (box) {
+      var name = box.parentNode.getAttribute('data-dish');
+      box.classList.remove('platter--static');
+      var pieces = buildPlatter(box, name, filled);
+      if (!filled) { tiles.push({ box: box, pieces: pieces, top: 0, last: -1 }); }
+    });
+  }
+
+  function buildFlyers() {
+    layer.textContent = '';
+    flyers = [];
+    displaySpots().forEach(function (spot, i) {
+      var el = document.createElement('div');
+      el.className = 'm-obj';
+      var shadow = document.createElement('div');
+      shadow.className = 'm-obj__shadow';
+      var body = document.createElement('div');
+      body.className = 'm-obj__body';
+      var box = document.createElement('div');
+      box.className = 'platter';
+      body.appendChild(box);
+      el.appendChild(shadow);
+      el.appendChild(body);
+      buildPlatter(box, spot.name, true);
+      flyers.push({
+        spot: spot, el: el, shadow: shadow, body: body,
+        fromLeft: i % 2 === 0,
+        tiltX: 14 + seeded(i) * 10,
+        tiltY: (i % 2 === 0 ? 1 : -1) * (12 + seeded(i + 3) * 10)
+      });
+    });
+    // Upper risers first, so lower platters are drawn in front of them
+    flyers.forEach(function (f) { layer.appendChild(f.el); });
+  }
+
+  // Reduced motion: platters placed straight onto the risers
+  function buildStaticDisplay() {
+    var holder = document.createElement('div');
+    holder.className = 'footer-display__platters';
+    displaySpots().forEach(function (spot) {
+      var box = document.createElement('div');
+      box.className = 'platter';
+      // platter height = 2/3 of its width; display height = 5/4 of its width
+      var heightShare = spot.width * (2 / 3) * (4 / 5);
+      box.style.width = (spot.width * 100) + '%';
+      box.style.left = (spot.x * 100) + '%';
+      box.style.top = ((spot.y - 0.89 * heightShare) * 100) + '%';
+      buildPlatter(box, spot.name, true);
+      holder.appendChild(box);
+    });
+    display.insertBefore(holder, document.getElementById('footer-display-final'));
+  }
+
+
+  /* ----------------------------------------------------------------
+     6. MEASURE — runs on load, resize, image/font load and page-height
+     changes. Never during scrolling (no layout reads while animating).
      ---------------------------------------------------------------- */
   var view = { w: 0, h: 0, scrollMax: 0 };
   var landEnd = 1;
 
-  function anchorProgress(a, tableBox) {
+  function anchorProgress(a, box) {
     if (typeof a === 'number') { return clamp01(a); }
-    if (a === 'table') {
-      return view.scrollMax ? clamp01((tableBox.y + tableBox.h + 24 - view.h) / view.scrollMax) : 1;
+    if (a === 'display') {
+      return view.scrollMax ? clamp01((box.y + box.h + 24 - view.h) / view.scrollMax) : 1;
     }
     var selector = typeof a === 'string' ? a : a && a.el;
-    var at = a && typeof a === 'object' && typeof a.at === 'number' ? a.at : CONFIG.anchorAt;
+    var at = a && typeof a === 'object' && typeof a.at === 'number' ? a.at : 0.7;
     var el = selector && document.querySelector(selector);
     if (!el || !view.scrollMax) { return 0; }
-    var top = el.getBoundingClientRect().top + window.scrollY;
-    return clamp01((top - view.h * at) / view.scrollMax);
-  }
-
-  function stageWindow(stage, tableBox) {
-    var t = CONFIG.timing[stage];
-    var w = [anchorProgress(t.from, tableBox), anchorProgress(t.to, tableBox)];
-    if (w[1] <= w[0]) { w[1] = Math.min(1, w[0] + 0.02); }
-    return w;
+    return clamp01((el.getBoundingClientRect().top + window.scrollY - view.h * at) / view.scrollMax);
   }
 
   function measure() {
-    if (!objects.length) { return; }
     var doc = document.documentElement;
     var scrollY = window.scrollY;
     view.w = doc.clientWidth;
     view.h = window.innerHeight;
     view.scrollMax = Math.max(0, doc.scrollHeight - view.h);
 
-    // Footer table, in page coordinates
-    var tr = table.getBoundingClientRect();
-    var box = { x: tr.left, y: tr.top + scrollY, w: tr.width, h: tr.height };
-    var rows = settings.grid.rows, cols = settings.grid.cols;
-    var pad = box.w * CONFIG.tablePadding;
-    var cell = Math.min((box.w - 2 * pad) / cols, (box.h - 2 * pad) / rows);
-    var gridX = box.x + (box.w - cell * cols) / 2;
-    var gridY = box.y + (box.h - cell * rows) / 2;
-
-    // Free space at the screen edges (outside the centered content)
-    var header = document.getElementById('site-header');
-    var headerH = header ? header.getBoundingClientRect().height : 0;
-    var inner = document.getElementById('packages-inner');
-    var side = Math.max(0, inner ? inner.getBoundingClientRect().left : view.w * 0.07);
-
-    // Edge lanes: where the cups wait between the hero and the footer.
-    // Phones: cups peek in from the edges (see CONFIG.phone.peek).
-    var peek = settings.phone ? CONFIG.phone.peek : null;
-    var laneCols = !peek && side >= 140 ? 2 : 1;
-    var F = peek
-      ? peek.size
-      : laneCols === 2 ? Math.min(64, (side - 24) / 2.25) : Math.min(60, Math.max(34, side - 16));
-    var gap = F * 0.25;
-    var laneW = laneCols * F + (laneCols - 1) * gap;
-    // Left edge of the left lane (negative on phones: part of the cup is off screen)
-    var laneX = peek ? F * (peek.visible - 1) : Math.max(8, (side - laneW) / 2);
-    var decorScale = CONFIG.decorInCell / CONFIG.cupInCell;
-
-    // Each cup belongs to the left or right side, by grid column
-    var mid = (cols - 1) / 2;
-    var bySide = { L: [], R: [] };
-    objects.forEach(function (o) {
-      if (o.kind !== 'cup') { return; }
-      o.side = o.col < mid ? 'L' : o.col > mid ? 'R' : (o.row % 2 ? 'R' : 'L');
-      o.form = null;
-      o.late = false;
-      bySide[o.side].push(o);
-    });
-    ['L', 'R'].forEach(function (key) {
-      bySide[key].sort(function (a, b) { return a.row - b.row || a.col - b.col; });
+    tiles.forEach(function (t) {
+      t.top = t.box.getBoundingClientRect().top + scrollY;
+      t.last = -1; // force a redraw
     });
 
-    // Travellers wait in the lanes; on phones only a few, the rest come late
-    var limit = settings.phone && CONFIG.phone.travellers != null ? CONFIG.phone.travellers : Infinity;
-    var lanes = { L: [], R: [] };
-    var picked = 0, k2 = 0;
-    while (picked < limit && (k2 < bySide.L.length || k2 < bySide.R.length)) {
-      ['L', 'R'].forEach(function (key) {
-        if (picked < limit && bySide[key][k2]) { lanes[key].push(bySide[key][k2]); picked++; }
-      });
-      k2++;
-    }
-    objects.forEach(function (o) {
-      if (o.kind === 'cup' && lanes[o.side].indexOf(o) === -1) { o.late = true; }
+    var r = display.getBoundingClientRect();
+    var box = { x: r.left, y: r.top + scrollY, w: r.width, h: r.height };
+
+    var win = [anchorProgress(CONFIG.land.from, box), anchorProgress(CONFIG.land.to, box)];
+    if (win[1] <= win[0]) { win[1] = Math.min(1, win[0] + 0.02); }
+    landEnd = win[1];
+
+    // Settle the lowest riser first, so the display builds upward
+    var order = flyers.slice().sort(function (a, b) { return b.spot.level - a.spot.level || a.spot.x - b.spot.x; });
+    order.forEach(function (f, i) {
+      var w = f.spot.width * box.w;
+      var h = w * 2 / 3;
+      f.w = w;
+      f.h = h;
+      f.el.style.width = f2(w) + 'px';
+      f.el.style.height = f2(h) + 'px';
+      // front edge of the platter on the riser line
+      f.target = { x: box.x + f.spot.x * box.w, y: box.y + f.spot.y * box.h - 0.39 * h };
+      f.start = { x: f.fromLeft ? -w * 0.7 : view.w + w * 0.7, y: view.h * 0.45 };
+      f.win = staggered(win, i, order.length, CONFIG.landShare);
     });
-
-    ['L', 'R'].forEach(function (key) {
-      var lane = lanes[key];
-      var laneRows = Math.ceil(lane.length / laneCols);
-      var step = peek ? F * 2.4 : F + gap;
-      var room = view.h - headerH - 32;
-      if (laneRows > 1 && (laneRows - 1) * step + F > room) { step = Math.max(F * 0.6, (room - F) / (laneRows - 1)); }
-      var total = (laneRows - 1) * step + F;
-      var top = headerH + Math.max(16, (view.h - headerH - total) / 2);
-      lane.forEach(function (o, k) {
-        var lc = k % laneCols, lr = Math.floor(k / laneCols);
-        var x0 = key === 'L' ? laneX : view.w - laneX - laneW;
-        o.slot = k;
-        o.laneRow = lr;
-        o.form = { x: x0 + lc * (F + gap) + F / 2, y: top + lr * step + F / 2, size: F };
-      });
-    });
-
-    // Floaters: a few cups start in the hero, near the edges
-    var taken = { L: 0, R: 0 };
-    objects.forEach(function (o) { o.floater = null; });
-    settings.floaters.forEach(function (f) {
-      var key = f.x < 0.5 ? 'L' : 'R';
-      var o = lanes[key][taken[key]++];
-      if (o) { o.floater = f; }
-    });
-
-    var cupSize = cell * CONFIG.cupInCell;
-    var decorSize = cell * CONFIG.decorInCell;
-
-    objects.forEach(function (o) {
-      // Final spot on the table (page coordinates)
-      o.L = o.kind === 'cup' ? cupSize : decorSize;
-      o.el.style.width = o.el.style.height = f2(o.L) + 'px';
-      o.target = { x: gridX + (o.col + 0.5) * cell, y: gridY + (o.row + 0.5) * cell };
-
-      o.peekOpacity = peek ? peek.opacity : 1;
-      o.peekRot = 0;
-
-      if (o.kind === 'cup' && o.late) {
-        // Not a traveller: waits just off the side, flies in to land
-        o.start = { x: o.side === 'L' ? -F : view.w + F, y: view.h * 0.55, size: F };
-        o.form = { x: o.start.x, y: o.start.y, size: F };
-      } else if (o.kind === 'cup') {
-        if (peek) { o.peekRot = (o.side === 'L' ? -1 : 1) * peek.tilt; }
-        if (o.floater) {
-          o.start = {
-            x: o.floater.x * view.w,
-            y: headerH + o.floater.y * (view.h - headerH),
-            size: F * 1.2
-          };
-          o.bobAmp = settings.phone ? 4 : 7;
-        } else {
-          // Waits just below the screen, then flies up along the edge
-          o.start = { x: o.form.x, y: view.h + F, size: F };
-        }
-      }
-    });
-
-    // Decor waits between two neighbouring cups of the same lane
-    objects.forEach(function (o) {
-      if (o.kind !== 'decor') { return; }
-      var best = null, bestD = Infinity;
-      objects.forEach(function (c) {
-        if (c.kind !== 'cup' || c.late) { return; }
-        var d = Math.pow(c.row - (o.row - 0.5), 2) + Math.pow(c.col - (o.col - 0.5), 2);
-        if (d < bestD) { bestD = d; best = c; }
-      });
-      if (!best) { o.form = { x: o.target.x, y: view.h / 2, size: F * decorScale }; return; }
-      var lane = lanes[best.side];
-      var partner = lane[best.slot + 1] || lane[best.slot - 1] || best;
-      if (peek) { o.peekRot = (best.side === 'L' ? -1 : 1) * peek.tilt; }
-      o.form = {
-        x: (best.form.x + partner.form.x) / 2,
-        y: (best.form.y + partner.form.y) / 2,
-        size: F * decorScale
-      };
-    });
-
-    // Timing: stage windows, then one slice per object
-    var arrive = stageWindow('arrive', box);
-    var fill = stageWindow('fill', box);
-    var decor = stageWindow('decor', box);
-    var land = stageWindow('land', box);
-    landEnd = land[1];
-
-    var cups = objects.filter(function (o) { return o.kind === 'cup'; });
-    var decors = objects.filter(function (o) { return o.kind === 'decor'; });
-
-    // Arrive: floaters first, then alternate left/right, top to bottom
-    var travellers = cups.filter(function (o) { return !o.late; });
-    var arriveOrder = travellers.slice().sort(function (a, b) {
-      return (b.floater ? 1 : 0) - (a.floater ? 1 : 0) || a.laneRow - b.laneRow || (a.side === b.side ? 0 : a.side < b.side ? -1 : 1) || a.slot - b.slot;
-    });
-    arriveOrder.forEach(function (o, i) { o.arriveWin = staggered(arrive, i, travellers.length, CONFIG.stagger.arrive); });
-
-    var gridOrder = cups.slice().sort(function (a, b) { return a.row - b.row || a.col - b.col; });
-    var fillOrder = gridOrder.filter(function (o) { return !o.late; });
-    fillOrder.forEach(function (o, i) { o.fillWin = staggered(fill, i, fillOrder.length, CONFIG.stagger.fill); });
-    // Late cups arrive already filled
-    cups.forEach(function (o) { if (o.late) { o.arriveWin = [1, 1]; o.fillWin = [0, 0]; } });
-    decors.forEach(function (o, i) { o.decorWin = staggered(decor, i, decors.length, CONFIG.stagger.decor); });
-
-    // Land: row by row, decor last
-    var landOrder = gridOrder.concat(decors);
-    landOrder.forEach(function (o, i) { o.landWin = staggered(land, i, landOrder.length, CONFIG.stagger.land); });
   }
 
 
   /* ----------------------------------------------------------------
-     6. RENDER — pure function of the scroll position
-     (plus a gentle float for the hero cups). Only transform and
-     opacity change.
+     7. RENDER — a pure function of the scroll position.
+     Only transform and opacity change.
      ---------------------------------------------------------------- */
   var frame = 0;
   var lastComplete = null;
-  var finalPhoto = document.getElementById('footer-table-final');
+  var finalPhoto = document.getElementById('footer-display-final');
 
-  function f2(n) { return Math.round(n * 100) / 100; }
+  function renderTile(t, scrollY) {
+    var range = view.h * (CONFIG.fill.from - CONFIG.fill.to);
+    var p = clamp01((view.h * CONFIG.fill.from - (t.top - scrollY)) / range);
+    if (p === t.last) { return; } // nothing changed for this platter
+    t.last = p;
+    var n = t.pieces.length;
+    for (var i = 0; i < n; i++) {
+      var d = easeOutCubic(progress(p, staggered([0, 1], i, n, CONFIG.pieceShare)));
+      var img = t.pieces[i];
+      // drops from about one and a half piece-heights above its spot
+      img.style.transform = 'translate(-50%,' + f2(-50 - (1 - d) * 150) + '%) scale(' + f2(1 + 0.15 * (1 - d)) + ')';
+      img.style.opacity = f2(clamp01(d * 3));
+    }
+  }
 
-  function render(now) {
+  function render() {
     frame = 0;
     var scrollY = window.scrollY;
     var p = view.scrollMax > 0 ? clamp01(scrollY / view.scrollMax) : 1;
     var tilt = CONFIG.flyStyle !== 'flat';
-    var floating = false;
 
-    for (var i = 0; i < objects.length; i++) {
-      var o = objects[i];
-      if (!o.target || !o.form) { continue; }
-      var x, y, size, rz = 0, move, opacity = 1;
+    for (var i = 0; i < tiles.length; i++) { renderTile(tiles[i], scrollY); }
 
-      var wait = 0; // 1 while waiting in the lane (peek look on phones)
-      if (o.kind === 'cup') {
-        var a = o.late ? 0 : easeInOut(progress(p, o.arriveWin));
-        wait = a;
-        var sy = o.start.y;
-        if (o.floater && a < 1) {
-          var bob = Math.sin(now * 0.0011 + o.phase);
-          sy += bob * o.bobAmp * (1 - a);
-          rz = bob * 3 * (1 - a);
-          floating = true;
-        }
-        x = lerp(o.start.x, o.form.x, a);
-        y = lerp(sy, o.form.y, a);
-        size = lerp(o.start.size, o.form.size, a);
-        move = Math.sin(Math.PI * a);
-        o.filled.style.opacity = f2(easeInOut(progress(p, o.fillWin)));
-      } else {
-        var d = easeOutCubic(progress(p, o.decorWin));
-        x = o.form.x;
-        y = o.form.y - (1 - d) * o.form.size * 2.2;  // drops in from above
-        size = o.form.size * (1 + 0.6 * (1 - d));
-        opacity = clamp01(d * 2.5);
-        move = 1 - d;
-        wait = 1;
-      }
-
-      // Landing: blend toward the table spot (which moves with the page)
-      var l = easeOutCubic(progress(p, o.landWin));
+    for (var j = 0; j < flyers.length; j++) {
+      var f = flyers[j];
+      if (!f.target) { continue; }
+      var l = easeOutCubic(progress(p, f.win));
+      if (l <= 0) { f.el.style.opacity = '0'; continue; }
       var lift = Math.sin(Math.PI * l);
-      x = lerp(x, o.target.x, l);
-      y = lerp(y, o.target.y - scrollY, l) - lift * 36;
-      size = lerp(size, o.L, l);
-      move = Math.max(move, lift);
       var air = 1 - l;
-      if (o.late && l <= 0) { opacity = 0; } // stays hidden until it flies in
-      // Peek look fades away as the object leaves the lane
-      var peekAmount = wait * air;
-      opacity *= 1 - (1 - o.peekOpacity) * peekAmount;
-
-      var scale = (size / o.L) * (tilt ? 1 + 0.12 * air : 1);
-      var amount = 0.5 * air + 0.5 * move;
-      var rx = tilt ? o.tiltX * amount : 0;
-      var ry = tilt ? o.tiltY * amount : 0;
-      if (!tilt) { rz = 0; }
-      rz += o.peekRot * peekAmount;
-
-      o.el.style.transform = 'translate3d(' + f2(x - o.L / 2) + 'px,' + f2(y - o.L / 2) + 'px,0) scale(' + Math.round(scale * 1000) / 1000 + ')';
-      o.el.style.opacity = f2(opacity);
-      o.body.style.transform = 'rotateX(' + f2(rx) + 'deg) rotateY(' + f2(ry) + 'deg) rotateZ(' + f2(rz) + 'deg)';
-      // Shadow: long and soft while flying, short and tight once landed
-      o.shadow.style.transform = 'translate3d(' + f2(o.L * (0.02 + 0.16 * air)) + 'px,' + f2(o.L * (0.04 + 0.26 * air)) + 'px,0) scale(' + f2(0.96 + 0.1 * air) + ')';
-      o.shadow.style.opacity = f2(0.95 - 0.5 * air);
+      var x = lerp(f.start.x, f.target.x, l);
+      var y = lerp(f.start.y, f.target.y - scrollY, l) - lift * 40;
+      var scale = tilt ? 1 + 0.12 * air : 1;
+      var amount = 0.6 * air + 0.4 * lift;
+      f.el.style.opacity = f2(clamp01(l * 4));
+      f.el.style.transform = 'translate3d(' + f2(x - f.w / 2) + 'px,' + f2(y - f.h / 2) + 'px,0) scale(' + Math.round(scale * 1000) / 1000 + ')';
+      f.body.style.transform = tilt
+        ? 'rotateX(' + f2(f.tiltX * amount) + 'deg) rotateY(' + f2(f.tiltY * amount) + 'deg)'
+        : 'none';
+      // Shadow: long and soft while flying, short and tight once settled
+      f.shadow.style.transform = 'translate3d(' + f2(f.w * 0.08 * air) + 'px,' + f2(f.h * (0.02 + 0.3 * air)) + 'px,0) scale(' + f2(0.95 + 0.12 * air) + ')';
+      f.shadow.style.opacity = f2(0.9 - 0.5 * air);
     }
 
-    // Everything has landed: show the real finished-table photo, if any
+    // Every platter has settled: show the real display photo, if any
     var complete = p >= landEnd - 0.0005;
     if (complete !== lastComplete) {
       lastComplete = complete;
-      table.classList.toggle('is-complete', complete);
+      display.classList.toggle('is-complete', complete);
       var photoReady = finalPhoto && finalPhoto.isConnected && finalPhoto.complete && finalPhoto.naturalWidth > 0;
       layer.classList.toggle('is-photo-shown', complete && !!CONFIG.finalPhoto.hideObjects && !!photoReady);
     }
-
-    // Keep the hero cups floating while they are still in the hero
-    if (floating && !document.hidden) { schedule(); }
   }
 
   function schedule() {
@@ -627,112 +426,68 @@
 
 
   /* ----------------------------------------------------------------
-     7. REDUCED MOTION — no flying: the finished table is placed
-     straight into the footer, and the final photo (if any) shows.
-     ---------------------------------------------------------------- */
-  function buildStatic() {
-    layer.textContent = '';
-    objects = [];
-    var old = table.querySelector('.footer-table__objects');
-    if (old) { old.remove(); }
-
-    var s = activeSettings();
-    var rows = s.grid.rows, cols = s.grid.cols;
-    table.style.setProperty('--table-aspect', String(cols / rows));
-    var pad = CONFIG.tablePadding;
-    var cellW = (1 - 2 * pad) / cols; // share of the table width (cells are square)
-    var cellH = cellW * cols / rows;  // the same cell, as a share of the table height
-
-    var box = document.createElement('div');
-    box.className = 'footer-table__objects';
-    plan(s).forEach(function (spec) {
-      var img = document.createElement('img');
-      img.className = 'footer-table__object';
-      img.alt = '';
-      img.decoding = 'async';
-      img.loading = 'lazy';
-      var share = spec.kind === 'cup' ? CONFIG.cupInCell : CONFIG.decorInCell;
-      img.style.width = (cellW * share * 100) + '%';
-      img.style.left = ((pad + (spec.col + 0.5) * cellW) * 100) + '%';
-      img.style.top = ((pad * cols / rows + (spec.row + 0.5) * cellH) * 100) + '%';
-      setImage(img, spec.kind === 'cup'
-        ? filledPair(spec.name, CONFIG.items[spec.name])
-        : decorPair(spec.name, CONFIG.decorTypes[spec.name]));
-      box.appendChild(img);
-    });
-    table.insertBefore(box, document.getElementById('footer-table-final'));
-    table.classList.add('is-complete');
-  }
-
-
-  /* ----------------------------------------------------------------
      8. START
      ---------------------------------------------------------------- */
+  var mode = '';
+
   function setup() {
-    var key = (isReduced() ? 'still' : 'moving') + '-' + (isPhone() ? 'phone' : 'wide');
-    if (key === modeKey) { return false; }
-    modeKey = key;
+    var next = isReduced() ? 'still' : 'moving';
+    if (next === mode) { return; }
+    mode = next;
     lastComplete = null;
-    if (isReduced()) {
-      layer.classList.remove('is-ready');
-      buildStatic();
-      return true;
-    }
-    var old = table.querySelector('.footer-table__objects');
+    var old = display.querySelector('.footer-display__platters');
     if (old) { old.remove(); }
-    table.classList.remove('is-complete');
-    build();
-    return true;
+    if (mode === 'still') {
+      // No flying: filled platters in the menu, finished display in the footer
+      layer.textContent = '';
+      flyers = [];
+      buildMenu(true);
+      buildStaticDisplay();
+      display.classList.add('is-complete');
+      layer.classList.remove('is-photo-shown');
+    } else {
+      display.classList.remove('is-complete');
+      buildMenu(false);
+      buildFlyers();
+    }
   }
 
-  var measureQueued = false;
+  var queued = false;
   function refresh() {
-    if (measureQueued) { return; }
-    measureQueued = true;
+    if (queued) { return; }
+    queued = true;
     window.requestAnimationFrame(function () {
-      measureQueued = false;
+      queued = false;
       setup();
-      if (isReduced()) { return; }
+      if (mode === 'still') { return; }
       measure();
-      render(performance.now());
+      render();
     });
   }
 
   setup();
-  if (!isReduced()) {
-    measure();
-    render(performance.now());
-    layer.classList.add('is-ready');
-  }
+  if (mode === 'moving') { measure(); render(); }
 
   window.addEventListener('scroll', function () {
-    if (isReduced()) { return; }
-    startDeferred();
-    schedule();
+    startPieces();
+    if (mode === 'moving') { schedule(); }
   }, { passive: true });
-
   window.addEventListener('resize', refresh, { passive: true });
-  window.addEventListener('load', function () { startDeferred(); refresh(); });
+  window.addEventListener('load', function () { startPieces(); refresh(); });
   if (document.fonts && document.fonts.ready) { document.fonts.ready.then(refresh); }
   if ('ResizeObserver' in window) { new ResizeObserver(refresh).observe(document.body); }
   Array.prototype.forEach.call(document.images, function (img) {
     if (!img.complete) { img.addEventListener('load', refresh); }
   });
-  if (reduceQuery) {
-    var onChange = function () {
-      refresh();
-      if (!isReduced()) { layer.classList.add('is-ready'); }
-    };
-    if (reduceQuery.addEventListener) { reduceQuery.addEventListener('change', onChange); }
-    else if (reduceQuery.addListener) { reduceQuery.addListener(onChange); }
-  }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { schedule(); } });
-  // The final photo loads lazily: once it arrives, re-check whether to show it
   if (finalPhoto) { finalPhoto.addEventListener('load', function () { lastComplete = null; schedule(); }); }
+  if (reduceQuery) {
+    if (reduceQuery.addEventListener) { reduceQuery.addEventListener('change', refresh); }
+    else if (reduceQuery.addListener) { reduceQuery.addListener(refresh); }
+  }
 
   // Console handle: SiteMotion.config, SiteMotion.refresh()
   window.SiteMotion = {
     config: CONFIG,
-    refresh: function () { modeKey = ''; refresh(); }
+    refresh: function () { mode = ''; refresh(); }
   };
 })();

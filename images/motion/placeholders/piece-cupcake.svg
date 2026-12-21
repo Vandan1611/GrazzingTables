@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <title>Placeholder: one piece of cupcake, 3/4 view</title>
+  <path d="M54 112 L146 112 L134 174 L66 174 Z" fill="#F5D8C4"/>
+  <path d="M66 114 L72 172 M86 114 L88 172 M106 114 L106 172 M126 114 L122 172" stroke="#E8BFA3" stroke-width="4"/>
+  <path d="M48 116 Q50 84 78 78 Q84 52 108 54 Q132 56 132 80 Q156 88 152 116 Z" fill="#F3B6C8"/>
+  <circle cx="104" cy="50" r="9" fill="#C0303F"/>
+</svg>

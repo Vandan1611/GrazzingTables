@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <title>Placeholder: one piece of veggie-puff, 3/4 view</title>
+  <ellipse cx="100" cy="160" rx="72" ry="14" fill="#C9A15A" opacity="0.5"/>
+  <path d="M34 150 L60 76 L172 76 L158 150 Z" fill="#E3BE6B"/>
+  <path d="M40 132 L164 132 M48 112 L168 112" stroke="#CBA15A" stroke-width="4"/>
+  <circle cx="78" cy="122" r="5" fill="#6E9E3E"/><circle cx="112" cy="104" r="5" fill="#6E9E3E"/><circle cx="138" cy="124" r="5" fill="#D9542E"/><circle cx="96" cy="90" r="4" fill="#6E9E3E"/>
+</svg>

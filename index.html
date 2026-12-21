@@ -21,7 +21,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="motion.css"><!-- scroll animation: "the table builds as you scroll" -->
+  <link rel="stylesheet" href="motion.css"><!-- scroll animation: platters fill and settle on the risers -->
   <script src="script.js" defer></script>
   <script src="motion.js" defer></script>
 </head>
@@ -34,10 +34,10 @@
   <!-- ============================================================
        MOTION LAYER
        A transparent layer fixed to the screen (motion.css).
-       It sits ABOVE section backgrounds and the footer table,
+       It sits ABOVE section backgrounds and the footer display,
        and BELOW all text, cards, photos and buttons.
        It never blocks clicks (pointer-events: none).
-       motion.js fills it with the flying cups and flowers.
+       motion.js uses it for the platters flying onto the risers.
        ============================================================ -->
   <div id="motion-layer" class="motion-layer" aria-hidden="true"></div>
 
@@ -149,11 +149,13 @@
 
     <!-- ============================================================
          2b. MENU — what guests can choose from
+         Each dish shows a platter that fills with pieces as you scroll.
          To rename a dish: change the text inside <h4>.
-         To add a photo: save it as images/menu/<name>.jpg using the
-         name in that dish's src (e.g. images/menu/vada-pav.jpg).
-         Until the photo exists, a placeholder shows.
-         To add a dish: copy one whole <li class="menu-item"> block.
+         The dish's photo comes from its data-dish name:
+           data-dish="vada-pav" -> images/motion/piece-vada-pav.png
+         (one single piece, cut out). Until it exists, a placeholder shows.
+         To add a dish: copy one whole <li class="menu-item"> block and
+         change data-dish and the <h4> text.
          To add a group: copy one whole <div class="menu-group"> block.
          Phones and tablets: each group becomes its own swipe slider.
          ============================================================ -->
@@ -170,32 +172,32 @@
         <div id="menu-savory" class="menu-group fade-in">
           <h3 class="menu-group__title">Savory</h3>
           <ul class="menu-group__list slider" data-slider="Savory">
-            <li class="menu-item">
-              <img class="menu-item__image" src="images/menu/vada-pav.jpg" onerror="this.onerror=null; this.src='images/menu/placeholder.svg';" alt="" width="600" height="600" loading="lazy" decoding="async">
+            <li class="menu-item" data-dish="vada-pav">
+              <div class="platter" aria-hidden="true"></div>
               <h4 class="menu-item__name">Vada Pav</h4>
             </li>
-            <li class="menu-item">
-              <img class="menu-item__image" src="images/menu/dabeli.jpg" onerror="this.onerror=null; this.src='images/menu/placeholder.svg';" alt="" width="600" height="600" loading="lazy" decoding="async">
+            <li class="menu-item" data-dish="dabeli">
+              <div class="platter" aria-hidden="true"></div>
               <h4 class="menu-item__name">Dabeli</h4>
             </li>
-            <li class="menu-item">
-              <img class="menu-item__image" src="images/menu/puff.jpg" onerror="this.onerror=null; this.src='images/menu/placeholder.svg';" alt="" width="600" height="600" loading="lazy" decoding="async">
+            <li class="menu-item" data-dish="puff">
+              <div class="platter" aria-hidden="true"></div>
               <h4 class="menu-item__name">Puff</h4>
             </li>
-            <li class="menu-item">
-              <img class="menu-item__image" src="images/menu/veggie-puff.jpg" onerror="this.onerror=null; this.src='images/menu/placeholder.svg';" alt="" width="600" height="600" loading="lazy" decoding="async">
+            <li class="menu-item" data-dish="veggie-puff">
+              <div class="platter" aria-hidden="true"></div>
               <h4 class="menu-item__name">Veggie Puff Pastry</h4>
             </li>
-            <li class="menu-item">
-              <img class="menu-item__image" src="images/menu/manchurian.jpg" onerror="this.onerror=null; this.src='images/menu/placeholder.svg';" alt="" width="600" height="600" loading="lazy" decoding="async">
+            <li class="menu-item" data-dish="manchurian">
+              <div class="platter" aria-hidden="true"></div>
               <h4 class="menu-item__name">Manchurian</h4>
             </li>
-            <li class="menu-item">
-              <img class="menu-item__image" src="images/menu/noodles.jpg" onerror="this.onerror=null; this.src='images/menu/placeholder.svg';" alt="" width="600" height="600" loading="lazy" decoding="async">
+            <li class="menu-item" data-dish="noodles">
+              <div class="platter" aria-hidden="true"></div>
               <h4 class="menu-item__name">Noodles</h4>
             </li>
-            <li class="menu-item">
-              <img class="menu-item__image" src="images/menu/pasta.jpg" onerror="this.onerror=null; this.src='images/menu/placeholder.svg';" alt="" width="600" height="600" loading="lazy" decoding="async">
+            <li class="menu-item" data-dish="pasta">
+              <div class="platter" aria-hidden="true"></div>
               <h4 class="menu-item__name">Pasta</h4>
             </li>
           </ul>
@@ -204,12 +206,12 @@
         <div id="menu-desserts" class="menu-group fade-in">
           <h3 class="menu-group__title">Desserts</h3>
           <ul class="menu-group__list slider" data-slider="Desserts">
-            <li class="menu-item">
-              <img class="menu-item__image" src="images/menu/gulab-jamun.jpg" onerror="this.onerror=null; this.src='images/menu/placeholder.svg';" alt="" width="600" height="600" loading="lazy" decoding="async">
+            <li class="menu-item" data-dish="gulab-jamun">
+              <div class="platter" aria-hidden="true"></div>
               <h4 class="menu-item__name">Gulab Jamun</h4>
             </li>
-            <li class="menu-item">
-              <img class="menu-item__image" src="images/menu/cupcake.jpg" onerror="this.onerror=null; this.src='images/menu/placeholder.svg';" alt="" width="600" height="600" loading="lazy" decoding="async">
+            <li class="menu-item" data-dish="cupcake">
+              <div class="platter" aria-hidden="true"></div>
               <h4 class="menu-item__name">Cupcakes</h4>
             </li>
           </ul>
@@ -218,12 +220,12 @@
         <div id="menu-beverages" class="menu-group fade-in">
           <h3 class="menu-group__title">Beverages</h3>
           <ul class="menu-group__list slider" data-slider="Beverages">
-            <li class="menu-item">
-              <img class="menu-item__image" src="images/menu/lassi.jpg" onerror="this.onerror=null; this.src='images/menu/placeholder.svg';" alt="" width="600" height="600" loading="lazy" decoding="async">
+            <li class="menu-item" data-dish="lassi">
+              <div class="platter" aria-hidden="true"></div>
               <h4 class="menu-item__name">Lassi</h4>
             </li>
-            <li class="menu-item">
-              <img class="menu-item__image" src="images/menu/chaas.jpg" onerror="this.onerror=null; this.src='images/menu/placeholder.svg';" alt="" width="600" height="600" loading="lazy" decoding="async">
+            <li class="menu-item" data-dish="chaas">
+              <div class="platter" aria-hidden="true"></div>
               <h4 class="menu-item__name">Chaas</h4>
             </li>
           </ul>
@@ -297,26 +299,26 @@
 
 
   <!-- ============================================================
-       5. FOOTER — the table area plus the contact panel
-       Desktop: table on the left, panel on the right.
-       Phone: table above the panel.
-       The table sits BELOW the motion layer, so the flying cups
-       land on top of it. The text panel sits above both.
+       5. FOOTER — the riser display plus the contact panel
+       Phone: display (4:5 portrait) full width, above the panel.
+       Desktop: display on the left, panel on the right.
+       The display sits BELOW the motion layer, so the flying
+       platters settle on top of it. The text panel sits above both.
        Photos: see "Scroll animation" in README.md.
        ============================================================ -->
   <footer id="site-footer" class="site-footer" aria-labelledby="footer-title">
     <div id="footer-layout" class="footer-layout">
 
-      <!-- Table area: tile surface, plus the finished-table photo once it exists -->
-      <div id="footer-table" class="footer-table" aria-hidden="true">
-        <img id="footer-table-surface" class="footer-table__surface"
-             src="images/motion/surface.jpg"
-             onerror="this.onerror=null; this.src='images/motion/placeholders/surface.svg';"
-             alt="" width="800" height="800" loading="lazy" decoding="async">
-        <img id="footer-table-final" class="footer-table__final"
+      <!-- Display: empty risers, plus your final display photo once it exists -->
+      <div id="footer-display" class="footer-display" aria-hidden="true">
+        <img id="footer-display-risers" class="footer-display__risers"
+             src="images/motion/risers.png"
+             onerror="this.onerror=null; this.src='images/motion/placeholders/risers.svg';"
+             alt="" width="800" height="1000" loading="lazy" decoding="async">
+        <img id="footer-display-final" class="footer-display__final"
              src="images/motion/table-final.jpg"
              onerror="this.remove();"
-             alt="" width="800" height="800" loading="lazy" decoding="async">
+             alt="" width="800" height="1000" loading="lazy" decoding="async">
       </div>
 
       <!-- Footer text panel -->

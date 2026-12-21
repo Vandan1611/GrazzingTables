@@ -2,9 +2,9 @@
 
 A one-page, mobile-first website for a small business that sells packages or services. It is built with plain HTML, CSS and JavaScript in three files. There is no framework and no build step: open `index.html` and it works.
 
-The page has six parts: a header with a sticky nav and a calm hero, three package cards (choose 2, 3 or 4 items), a menu of dishes, an inquiry button, an "Our Story" section, and a footer with contact details next to a table that builds itself as you scroll. The look is light and quiet, with soft neutrals, one sage green accent, serif headings and a sans-serif body.
+The page has six parts: a header with a sticky nav and a calm hero, three package cards (choose 2, 3 or 4 items), a menu of dishes, an inquiry button, an "Our Story" section, and a footer with contact details next to a display of platters on risers. The look is light and quiet, with soft neutrals, one sage green accent, serif headings and a sans-serif body.
 
-This is a **base site**. All names, prices, photos and links are placeholders in `[brackets]`. Cups, fillings and flowers fly across the page while you scroll and land on that table (see [Scroll animation](#scroll-animation)).
+This is a **base site**. All names, prices, photos and links are placeholders in `[brackets]`. As you scroll, each dish's platter fills piece by piece in the menu, then the platters settle onto the risers in the footer (see [Scroll animation](#scroll-animation)).
 
 | Phone | Desktop |
 |---|---|
@@ -36,17 +36,17 @@ Most changes are a name in `index.html` or a photo dropped into a folder. Photos
 | What | Where | How |
 |---|---|---|
 | Dish names | `index.html`, block `2b. MENU` | Change the text inside each `<h4 class="menu-item__name">` |
-| Dish photos | `images/menu/` | Save as the name in that dish's `src`, for example `images/menu/vada-pav.jpg` (square, about 600 × 600 px) |
-| Add or remove a dish | `index.html`, block `2b. MENU` | Copy or delete one whole `<li class="menu-item">` block, then change its name and `src` |
+| Dish photos | `images/motion/` | One single piece per dish, cut out: `piece-vada-pav.png`, `piece-dabeli.png`, … The platter in each menu tile fills with 12 of them |
+| Add or remove a dish | `index.html`, block `2b. MENU` | Copy or delete one whole `<li class="menu-item">` block, then change its `data-dish` name and `<h4>` text (see [Pieces per platter](#pieces-per-platter-and-the-dish-names)) |
 | Sliders | Automatic | On phones and tablets (under 992 px), Packages and each menu group become swipe sliders with dots. Desktop shows normal grids. To turn a row into a normal grid, remove `slider` from its `class` and delete its `data-slider` attribute |
 | Packages | `index.html`, block `2. PACKAGES` | Each card says "Choose any 2 / 3 / 4 items". Edit the text, list lines and `[$000]` prices |
-| Cups that fly in | `images/motion/` | `cup-empty.png` plus one filled cup per dish: `item-vada-pav.png`, `item-dabeli.png`, … (see [Swap in real photos](#swap-in-real-photos)) |
-| Footer grazing table | `images/motion/table-final.jpg` | Your photo of the finished grazing table. The flying cups land on the table, then fade into this photo |
+| Empty platter | `images/motion/platter.png` | One empty rectangular platter, cut out (see [Swap in real photos](#swap-in-real-photos)) |
+| Footer display | `images/motion/table-final.jpg` | Your finished display, shot vertically (4:5). The platters settle on the risers, then fade into this photo. Which dish sits on which riser: see [The risers](#the-risers-in-the-footer) |
 | Business name, links, contacts | `index.html` | Search for `[` to find every placeholder (see [Make it yours](#make-it-yours)) |
 
 The menu starts with these dishes. Rename, add or remove them freely:
 
-| Group | Dishes | Photo file names |
+| Group | Dishes | `data-dish` names (also the photo names) |
 |---|---|---|
 | Savory | Vada Pav, Dabeli, Puff, Veggie Puff Pastry, Manchurian, Noodles, Pasta | `vada-pav`, `dabeli`, `puff`, `veggie-puff`, `manchurian`, `noodles`, `pasta` |
 | Desserts | Gulab Jamun, Cupcakes | `gulab-jamun`, `cupcake` |
@@ -80,11 +80,10 @@ There is nothing to install. The only outside request the page makes is for two 
 ├── styles.css                  Colors, fonts, layout (mobile first)
 ├── script.js                   Local storage, fade-in, footer year
 ├── motion.js                   Scroll animation and its CONFIG
-├── motion.css                  Scroll animation styles and the footer table layout
+├── motion.css                  Scroll animation styles, platters and the footer display
 ├── images/
 │   ├── placeholder-story-1.svg     Story photo 1 (4:5 portrait)
 │   ├── placeholder-story-2.svg     Story photo 2 (4:5 portrait)
-│   ├── menu/                       Dish photos go here (placeholder.svg until then)
 │   └── motion/                     Real photos for the scroll animation go here
 │       └── placeholders/           SVG stand-ins used until the photos exist
 ├── docs/screenshots/           Pictures used in this README
@@ -106,7 +105,7 @@ Every section, image and button has its own `id` and a class name. Use the ids t
 | 2b | Menu | `menu` | Dish groups `menu-savory`, `menu-desserts`, `menu-beverages` |
 | 3 | Inquiry | `inquire` | Short text and the large button `inquiry-button` |
 | 4 | Our Story | `story` | Text plus photos `story-image-1` and `story-image-2` |
-| 5 | Footer | `site-footer` | Table area `footer-table`, text panel `footer-panel`, button `footer-inquiry-button`, contact list |
+| 5 | Footer | `site-footer` | Riser display `footer-display`, text panel `footer-panel`, button `footer-inquiry-button`, contact list |
 
 The nav links are `nav-packages`, `nav-menu`, `nav-inquire` and `nav-story`. They jump to `#packages`, `#menu`, `#inquire` and `#story`. The page scrolls smoothly and stops just below the sticky header.
 
@@ -147,7 +146,7 @@ Replace the `src` of each image. Keep the `width` and `height` attributes close 
 | Story photo 1 | `story-image-1` | 4:5 portrait | Any shape works; it is cropped to 4:5 |
 | Story photo 2 | `story-image-2` | 4:5 portrait | Delete its `<figure>` to show one photo only |
 
-Write a short description of each story photo in its `alt` text. The footer table photos are set up differently: see [Swap in real photos](#swap-in-real-photos).
+Write a short description of each story photo in its `alt` text. The dish and display photos are set up differently: see [Swap in real photos](#swap-in-real-photos).
 
 ### Packages
 
@@ -180,17 +179,14 @@ To change fonts, edit the Google Fonts `<link>` in `index.html` and the two `--f
 
 ## Scroll animation
 
-As the visitor scrolls, small objects (cups, fillings, flowers) move across the page and build a finished table in the footer. The code lives in two files of its own, `motion.js` and `motion.css`, so the base site stays separate.
+The animation tells the story of your real display: platters fill up in the menu, then settle onto tiered risers in the footer. It is built for phones first; desktop shows the same story, larger. The code lives in its own two files, `motion.js` and `motion.css`.
 
 | Section | What happens |
 |---|---|
-| Header / hero | A few empty cups float gently near the left and right edges |
-| Packages | The other cups fly in one by one and line up in two lanes at the screen edges |
-| Inquiry | The cups fill one after another (the empty image crossfades into the filled image) |
-| Our Story | Flowers drop in between the cups |
-| Footer | Everything lands on its spot on the table. If your grazing table photo (`table-final.jpg`) exists, the landed cups then fade into it |
+| Menu | Each dish tile shows an empty platter, seen at a 3/4 angle. As you scroll, 12 pieces drop onto it one by one, back row first, in 3 rows of 4 |
+| Footer | Filled platters fly in from the sides and settle onto three risers at different heights, lowest riser first. Then your final display photo (`table-final.jpg`) fades in and the platters fade into it |
 
-The scroll position drives every step, so scrolling back up plays it in reverse. While they fly, objects are tilted, slightly larger and cast a long soft shadow. When they land they lie flat, at normal size, with a tight shadow.
+The scroll position drives everything, so scrolling back up empties the platters again. With "reduce motion" turned on in the system settings, nothing moves: the menu shows full platters and the footer shows the finished display.
 
 ### Swap in real photos
 
@@ -198,75 +194,82 @@ Put the files in `images/motion/` with exactly these names. Nothing in the code 
 
 | File | What it is | Good size |
 |---|---|---|
-| `cup-empty.png` | The empty cup, shot from directly overhead, transparent background | 400 × 400 px |
-| `item-<name>.png` | A filled cup, for example `item-vada-pav.png`. Same angle, same framing as the empty cup, transparent background | 400 × 400 px |
-| `decor-<name>.png` | A flower or other decor, for example `decor-flower.png`, transparent background | 300 × 300 px |
-| `surface.jpg` | The table surface (the checkerboard tiles), square | 1200 × 1200 px |
-| `table-final.jpg` | Your photo of the finished grazing table, from above. Shown once every cup has landed. It is cropped to a square for a 4 × 4 grid, so keep the table centred | 1200 × 1200 px |
+| `piece-<dish>.png` | **One single piece** of a dish, cut out on a transparent background, for example `piece-vada-pav.png` (one vada pav) or `piece-manchurian.png` (one small bowl) | 300 × 300 px |
+| `platter.png` | One empty rectangular platter, cut out on a transparent background | 900 × 600 px |
+| `risers.png` | Optional: your empty risers, portrait 4:5 | 1200 × 1500 px |
+| `table-final.jpg` | Your finished display, shot vertically (portrait 4:5) | 1200 × 1500 px |
 
-Tips for the photos:
+Shooting tips, so everything fits together:
 
-- Crop every cup the same way, so the cup fills about the same share of each image. Then empty and filled versions line up during the crossfade.
-- Keep PNGs small. Each cup shows at about 90 px wide, so 400 px is enough even on sharp phone screens. Run them through a compressor such as TinyPNG.
-- The item names are vada-pav, dabeli, puff, veggie-puff, manchurian, noodles, pasta, gulab-jamun, cupcake, lassi and chaas. To add or rename one, see the next section.
-- For the smoothest finish, set `layout` (next section) so each cup's grid spot matches where that dish sits in your table photo.
-- To keep the cups on top of the photo instead of fading them out, set `finalPhoto: { hideObjects: false }` in `motion.js`.
+- **Same angle for everything:** a 3/4 view, from slightly above (about 30–45°). Shoot the platter, every piece and the final display from that angle.
+- **Pieces:** shoot each piece on its own, centred, with its base near the bottom of the square. Pieces of different dishes should be cropped the same way, so they look the same size on the platter.
+- **Platter:** fill the 3:2 frame, with the long side left to right and the front edge near the bottom.
+- **Keep PNGs small:** run them through a compressor such as TinyPNG. A menu platter shows only about 300 px wide.
 
-### Change the grid, the items and their positions
+### Pieces per platter and the dish names
 
-Everything is set in the `CONFIG` object at the top of `motion.js`.
+At the top of `motion.js`:
 
 ```js
-grid: { rows: 4, cols: 4 },
+pieces: 12,      // pieces on one platter
+rows: 3,         // in this many rows (12 in 3 rows = 4 per row)
 
-layout: [
-  ['vada-pav',    'dabeli',      'lassi',       'puff'],
-  ['manchurian',  'gulab-jamun', 'noodles',     'veggie-puff'],
-  ['pasta',       'cupcake',     'chaas',       'vada-pav'],
-  ['dabeli',      'noodles',     'gulab-jamun', 'manchurian']
-],
-
-items: { 'vada-pav': {}, 'dabeli': {}, /* … */ },
+dishes: {
+  'vada-pav': {}, 'dabeli': {}, /* … */
+  'lassi': { pieces: 9, rows: 3 }   // example: a different count for one dish
+},
 ```
 
-- **Grid size:** change `grid`. The table keeps square cells, so a 4 × 6 grid makes a wider table.
-- **Which item goes where:** edit `layout`, one line per row, top row first. The same item can appear many times. Use `''` for an empty cell. If the grid is bigger than `layout`, the pattern repeats.
-- **New item:** add its name to `items` (for example `'pav-bhaji': {}`), use it in `layout`, and add `images/motion/item-pav-bhaji.png`. Names are lowercase with `-` between words. To give one item a different empty cup (a glass for drinks, say), write `'lassi': { empty: 'images/motion/glass-empty.png' }`.
-- **Flowers:** `decor` lists each flower and where it sits, in grid units. `{ type: 'flower', row: 0.5, col: 0.5 }` is the point between the first four cups. For another kind of decor, add it to `decorTypes` (for example `leaf: {}`) and add `images/motion/decor-leaf.png`.
-- **Phones:** under 600 px wide, `phone.grid`, `phone.layout`, `phone.decor` and `phone.floaters` are used instead (3 × 3 by default, smaller objects, shorter paths).
-- **Hero cups:** `floaters` sets how many empty cups float in the hero and where (fractions of the screen).
-- **Timing:** `timing` sets when each stage starts and ends. Each end point can be a section (`'#story'`), a section with its own screen position (`{ el: '#site-footer', at: 1 }`), `'table'` (the whole table is on screen) or a number from 0 to 1 (a share of the total scroll).
+- **Different count for one dish:** give it its own `pieces` and `rows`, as in the `lassi` example.
+- **New dish:** add a menu tile in `index.html` with its own `data-dish` name (for example `data-dish="pav-bhaji"`), add `'pav-bhaji': {}` to `dishes`, and add `images/motion/piece-pav-bhaji.png`. Names are lowercase, with `-` between words.
+- **Fill timing:** `fill: { from: 0.9, to: 0.35 }` means a platter starts filling when its top reaches 90% down the screen and is full by 35%.
+
+### The risers in the footer
+
+```js
+display: {
+  platterWidth: 0.3,
+  risers: [
+    { y: 0.30, from: 0.30, to: 0.70, dishes: ['gulab-jamun'] },
+    { y: 0.56, from: 0.14, to: 0.86, dishes: ['vada-pav', 'dabeli'] },
+    { y: 0.83, from: 0.04, to: 0.96, dishes: ['manchurian', 'noodles', 'cupcake'] }
+  ]
+}
+```
+
+- **Which dishes go where:** edit each riser's `dishes`, left to right. Any number per riser works.
+- **Line them up with your photo:** `y` is the height of the riser's top edge, `from` and `to` are its left and right ends, all as shares of the display (0 = top or left, 1 = bottom or right). Adjust them until the platters sit where the platters are in `table-final.jpg`. Then the final fade looks seamless.
+- **Platter size:** `platterWidth` is one platter's width as a share of the display width.
+- To keep the platters on top of the photo instead of fading them out, set `finalPhoto: { hideObjects: false }`.
 
 ### Switch the fly-in style
 
 ```js
-flyStyle: '3d-tilt',   // tilted, larger, long shadow while flying (default)
-flyStyle: 'flat',      // no tilt and no size change; only the shadow lifts
+flyStyle: '3d-tilt',   // tilted, slightly larger, long shadow while flying (default)
+flyStyle: 'flat',      // no tilt and no size change; only the shadow moves
 ```
 
 ### How it works
 
-The motion layer `<div id="motion-layer">` is fixed to the screen and sits **between** the backgrounds and the content:
+The menu platters live inside their tiles, so they swipe along with the sliders. The flying platters live in the motion layer, `<div id="motion-layer">`. That layer is fixed to the screen and sits **between** the backgrounds and the content:
 
 ```
 z-index 10   sticky header
-z-index 2    .layer-content   text, cards, photos, buttons
-z-index 1    #motion-layer    the moving objects
-z-index 0    #footer-table    the table surface
+z-index 2    .layer-content    text, cards, photos, buttons
+z-index 1    #motion-layer     the flying platters
+z-index 0    #footer-display   the risers
 (no z-index) page and section backgrounds
 ```
 
-- Objects pass **under** text, cards and buttons, so they never cover them, and they travel along the screen edges.
-- The layer has `pointer-events: none`, so every link and button keeps working.
-- Each object's final spot comes from the position of `#footer-table`. Positions are recalculated on load, on resize, when images or fonts load and when the page height changes.
-- Only `transform` and `opacity` change, inside `requestAnimationFrame`, with a passive scroll listener. Layout is never read while scrolling.
-- Empty cups load first. Filled cups and flowers load once the page has finished loading, or on the first scroll.
-- With "reduce motion" turned on in the system settings, nothing flies: the finished table is shown in the footer straight away.
+- Platters pass **under** text, cards and buttons, and the layer never blocks a click (`pointer-events: none`).
+- Each platter's spot on the risers comes from the position of `#footer-display`, recalculated on load, on resize, when images or fonts load and when the page height changes.
+- Only `transform` and `opacity` change, inside `requestAnimationFrame`, with a passive scroll listener. Platters that are full or empty are skipped, so only the ones on screen do any work.
+- Piece photos load once the page has finished loading, or on the first scroll.
 - In the browser console, `SiteMotion.config` shows the settings and `SiteMotion.refresh()` rebuilds after a change.
 
-**One rule keeps this working.** Do not give a `<section>` or the `<footer>` its own `z-index`, `transform`, `filter` or `opacity`. Any of those would lock that section's background and text into a single layer, and objects could no longer pass between them. Put such styles on the inner `.layer-content` element instead.
+**One rule keeps this working.** Do not give a `<section>` or the `<footer>` its own `z-index`, `transform`, `filter` or `opacity`. Any of those would lock that section's background and text into a single layer, and the platters could no longer pass between them. Put such styles on the inner `.layer-content` element instead.
 
-The browser console shows "404" messages for the real photo files that do not exist yet. That is how the page checks for them, and the messages go away once the files are added.
+The browser console shows "404" messages for the photo files that don't exist yet. That is how the page checks for them, and the messages go away once the files are added.
 
 ## Local storage "database"
 
@@ -333,10 +336,10 @@ Styles are written for phones first. Two breakpoints add the wider layouts at th
 | Width | What changes |
 |---|---|
 | Under 768 px | Header stacks: name on top, links below. Cards stack in one column, narrower than the screen. Story text sits above the two photos. |
-| Under 600 px | The scroll animation uses a smaller 3 × 3 table with fewer, smaller objects, peeking from the edges. Cards and menu tiles look frosted. |
+| Under 600 px | Cards and menu tiles look frosted; each menu tile is framed. The footer display (4:5) runs full width above the panel. |
 | Under 992 px | Packages and each menu group (Savory, Desserts, Beverages) are swipe sliders with dots. |
 | 768 px and up | Header becomes one row: name left, links right. Footer panel gets more padding. |
-| 992 px and up | Three package cards side by side with wide gaps. Story text on the left, photos on the right. Footer table on the left, panel on the right (below 992 px the table sits above the panel). |
+| 992 px and up | Three package cards side by side with wide gaps. Story text on the left, photos on the right. Footer display on the left, panel on the right (below 992 px the display sits above the panel). |
 
 Type and spacing scale with the screen using `clamp()`, so there are no sudden jumps between sizes.
 
@@ -348,7 +351,7 @@ Type and spacing scale with the screen using `clamp()`, so there are no sudden j
 - Buttons that open a new tab say so to screen readers ("opens in a new tab").
 - The motion layer and decorative lines are hidden from screen readers.
 - Text colors were chosen for readable contrast on the page background, including white text on the accent buttons.
-- The "reduce motion" system setting is respected: no flying objects, and the finished table shows in the footer.
+- The "reduce motion" system setting is respected: menu platters show full, nothing flies, and the finished display shows in the footer.
 
 Remember to write real `alt` text for the story photos when you replace them.
 
@@ -382,9 +385,9 @@ All paths in the project are relative, so it works from that sub-folder without 
 - [ ] Replace every `[bracketed]` placeholder in `index.html` (search for `[`).
 - [ ] Set the real inquiry form link in **both** buttons.
 - [ ] Set the Instagram, phone or WhatsApp, and email links.
-- [ ] Rename the dishes and add their photos to `images/menu/`.
+- [ ] Rename the dishes and add one cut-out piece per dish to `images/motion/` (`piece-<dish>.png`).
 - [ ] Replace the two story photos and write their `alt` text.
-- [ ] Add the real cup, filling, flower and surface photos to `images/motion/` (see [Swap in real photos](#swap-in-real-photos)).
+- [ ] Add `platter.png` and your vertical `table-final.jpg`, then line the risers up with the photo (see [The risers](#the-risers-in-the-footer)).
 - [ ] Update `<title>` and `<meta name="description">`.
 - [ ] Add a real favicon (replace the empty `<link rel="icon">`).
 - [ ] Check the page on a real phone.

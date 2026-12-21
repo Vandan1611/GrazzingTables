@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <title>Placeholder: one piece of noodles, 3/4 view</title>
+  <path d="M30 112 Q100 196 170 112 Z" fill="#FFFFFF" stroke="#D9D4C9" stroke-width="3"/>
+  <ellipse cx="100" cy="112" rx="70" ry="16" fill="#F3F1EC" stroke="#D9D4C9" stroke-width="3"/>
+  <path d="M48 108 Q64 90 80 108 T112 108 T144 108" stroke="#E9CF8A" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M58 98 Q74 84 92 98 T126 98 T150 100" stroke="#D9B865" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="84" cy="104" r="5" fill="#5E9E3E"/><circle cx="124" cy="102" r="5" fill="#D9542E"/>
+</svg>

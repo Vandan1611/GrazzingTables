@@ -51,7 +51,7 @@
   --header-height: 5.75rem;                        /* sticky header height (phone) */
 
   /* Layer order — keep these in this order */
-  --z-background: 0;   /* footer table area */
+  --z-background: 0;   /* footer riser display */
   --z-motion: 1;       /* #motion-layer */
   --z-content: 2;      /* text, cards, photos, buttons */
   --z-header: 10;      /* sticky header */
@@ -149,7 +149,7 @@ a {
 
 /* ------------------------------------------------------------------
    3. LAYERS
-   Section backgrounds and the footer table  -> bottom
+   Section backgrounds and the footer display -> bottom
    #motion-layer                             -> middle
    .layer-content (text, cards, buttons)     -> top
    IMPORTANT: do not give a <section> or the <footer> its own z-index,
@@ -473,7 +473,8 @@ a {
 
 /* ------------------------------------------------------------------
    7b. MENU — dishes in groups (Savory, Desserts, Beverages)
-   Phone: two per row. Tablet: three. Desktop: four.
+   Each tile is a platter plus the dish name (motion.css).
+   Phones/tablets: sliders (block 7c). Desktop: four per row.
    Short groups stay centered.
    ------------------------------------------------------------------ */
 .menu-group + .menu-group {
@@ -504,12 +505,7 @@ a {
   text-align: center;
 }
 
-.menu-item__image {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: cover; /* any photo shape is cropped to a square */
-  background: var(--color-line);
-}
+/* The platter inside each tile is styled in motion.css */
 
 .menu-item__name {
   margin-top: 0.9rem;
@@ -677,7 +673,7 @@ a {
 
 
 /* ------------------------------------------------------------------
-   10. FOOTER — table area (motion.css) and text panel
+   10. FOOTER — riser display (motion.css) and text panel
    ------------------------------------------------------------------ */
 .site-footer {
   position: relative; /* no z-index here on purpose (see section 3) */
@@ -690,7 +686,7 @@ a {
   overflow: hidden;
 }
 
-/* The table area and the footer layout are in motion.css */
+/* The riser display and the footer layout are in motion.css */
 
 .site-footer__content {
   width: 100%;
