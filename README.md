@@ -186,7 +186,7 @@ The animation tells the story of your real display: platters fill up in the menu
 | Section | What happens |
 |---|---|
 | Menu | Each dish tile shows an empty platter, seen at a 3/4 angle. As you scroll, 9 pieces drop onto it one by one, back row first, in 3 rows of 3 |
-| Footer | Filled platters fly in from the sides and settle onto three risers at different heights, lowest riser first. Then your final display photo (`table-final.jpg`) fades in and the platters fade into it |
+| Footer | Filled platters fly in from the sides and settle onto three risers at different heights, lowest riser first. Flowers and leaves then drop into place around them. Then your final display photo (`table-final.jpg`) fades in and everything fades into it |
 
 The scroll position drives everything, so scrolling back up empties the platters again. With "reduce motion" turned on in the system settings, nothing moves: the menu shows full platters and the footer shows the finished display.
 
@@ -199,6 +199,7 @@ Put the files in `images/motion/` with exactly these names. Nothing in the code 
 | `piece-<dish>.png` | **One single piece** of a dish, cut out on a transparent background, for example `piece-vada-pav.png` (one vada pav) or `piece-manchurian.png` (one small bowl) | 300 × 300 px |
 | `platter.png` | One empty rectangular platter, cut out on a transparent background | 900 × 600 px |
 | `risers.png` | Optional: your empty risers, portrait 4:5 | 1200 × 1500 px |
+| `decor-flower.png`, `decor-leaf.png` | One flower and one leafy sprig, cut out on a transparent background, same 3/4 angle. Any other name works too, for example `decor-rose.png` | 300 × 300 px |
 | `table-final.jpg` | Your finished display, shot vertically (portrait 4:5) | 1200 × 1500 px |
 
 Shooting tips, so everything fits together:
@@ -242,6 +243,8 @@ display: {
 - **Which dishes go where:** edit each riser's `dishes`, left to right. Any number per riser works.
 - **Line them up with your photo:** `y` is the height of the riser's top edge, `from` and `to` are its left and right ends, all as shares of the display (0 = top or left, 1 = bottom or right). Adjust them until the platters sit where the platters are in `table-final.jpg`. Then the final fade looks seamless.
 - **Platter size:** `platterWidth` is one platter's width as a share of the display width.
+- **Garland:** `garland` lays a neat row of leaves along the front edge of every riser (pointing out from the middle) with a flower at every other gap, so the gaps between levels look full. Make `spacing` smaller for a fuller garland, set `flowerEvery: 1` for a flower in every gap, or `garland: null` to turn it off.
+- **Extra flowers and leaves:** `decor` is empty by default. Add one line per piece with its `type` (the file name, `decor-<type>.png`), position `x`/`y`, `size`, `turn` (rotation) and `flip` (mirror). `front: false` tucks it behind the platters, `front: true` puts it in front. The format is shown in the comment above it.
 - To keep the platters on top of the photo instead of fading them out, set `finalPhoto: { hideObjects: false }`.
 
 ### Switch the fly-in style

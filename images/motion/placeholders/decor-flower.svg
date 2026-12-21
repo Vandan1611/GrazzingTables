@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <title>Placeholder: pink flower, 3/4 view</title>
+  <ellipse cx="100" cy="112" rx="70" ry="54" fill="#E58FA6"/>
+  <ellipse cx="62" cy="96" rx="34" ry="26" fill="#F4A7B9" transform="rotate(-20 62 96)"/>
+  <ellipse cx="138" cy="96" rx="34" ry="26" fill="#F4A7B9" transform="rotate(20 138 96)"/>
+  <ellipse cx="100" cy="74" rx="32" ry="24" fill="#F7B8C7"/>
+  <ellipse cx="74" cy="126" rx="32" ry="22" fill="#EE97AC"/>
+  <ellipse cx="126" cy="126" rx="32" ry="22" fill="#EE97AC"/>
+  <ellipse cx="100" cy="102" rx="20" ry="15" fill="#F6D57A"/>
+  <circle cx="94" cy="99" r="3.5" fill="#E2B64F"/><circle cx="106" cy="100" r="3.5" fill="#E2B64F"/><circle cx="100" cy="107" r="3.5" fill="#E2B64F"/>
+</svg>

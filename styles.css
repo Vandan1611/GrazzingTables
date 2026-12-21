@@ -352,6 +352,11 @@ a {
   min-height: calc(100vh - var(--header-height));
   min-height: calc(100svh - var(--header-height));
   text-align: center;
+  /* Background painting, softened by a cream wash so the text stays readable.
+     Swap the photo at images/hero-bg.jpg; change 0.78 to show more or less of it. */
+  background:
+    linear-gradient(rgba(250, 248, 244, 0.78), rgba(250, 248, 244, 0.78)),
+    url("images/hero-bg.jpg") center / cover no-repeat;
 }
 
 .hero__content {
@@ -904,4 +909,19 @@ a {
     transform: none;
     transition: none;
   }
+}
+
+
+
+/* PATIO LIGHTS — string lights across the top of the whole Inquiry (contact) section,
+   edge to edge. The ivory wash on top softens them: raise 0.75 to make them
+   fainter, lower it to make them stronger. */
+.inquiry {
+  background:
+    linear-gradient(rgba(250, 248, 244, 0.75), rgba(250, 248, 244, 0.75)),
+    url("images/patio-lights.jpg") center -12vw / 100% auto no-repeat,
+    var(--color-bg);
+  background-blend-mode: normal, multiply, normal;
+  /* room above the heading so the lights hang clear of the text */
+  padding-top: max(var(--section-space), 34vw);
 }

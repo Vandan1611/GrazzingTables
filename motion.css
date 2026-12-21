@@ -184,6 +184,25 @@
 }
 
 
+/* Flowers and leaves on the risers (motion.js: CONFIG.display.decor) */
+.m-decor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: auto;
+  max-width: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.footer-display__decor {
+  position: absolute;
+  height: auto;
+  max-width: none;
+}
+
+
 /* ------------------------------------------------------------------
    5. PHONES (under 600px) — frosted cards and framed menu tiles
    Text stays fully readable. To turn the frosted look off, delete
@@ -221,4 +240,17 @@
       backdrop-filter: blur(12px);
     }
   }
+}
+
+
+/* ------------------------------------------------------------------
+   PACKAGE CARD FRAME — the painted border from images/package-border.jpg.
+   42 = how many pixels of the picture's edge are the frame; 1.4rem = how
+   thick it is drawn. Kept last so it wins over the phone card styles.
+   ------------------------------------------------------------------ */
+.package-card {
+  border-style: solid;
+  border-width: 1.4rem;
+  border-image: url("images/package-border.jpg") 42 fill / 1.4rem stretch;
+  padding: 1.75rem 1.25rem 1.5rem;
 }

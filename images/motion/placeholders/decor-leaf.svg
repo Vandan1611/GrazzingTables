@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <title>Placeholder: leafy sprig, 3/4 view</title>
+  <path d="M20 150 Q100 120 182 70" stroke="#5E7F4A" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M60 136 Q46 104 70 84 Q86 112 60 136 Z" fill="#7FA05E"/>
+  <path d="M64 138 Q80 160 108 152 Q92 128 64 138 Z" fill="#6B8F4E"/>
+  <path d="M104 116 Q96 84 122 66 Q136 96 104 116 Z" fill="#8DB06A"/>
+  <path d="M108 118 Q128 138 152 124 Q134 104 108 118 Z" fill="#6B8F4E"/>
+  <path d="M148 92 Q146 64 172 52 Q178 80 148 92 Z" fill="#7FA05E"/>
+  <path d="M152 94 Q170 106 186 92 Q170 80 152 94 Z" fill="#5E7F4A"/>
+</svg>

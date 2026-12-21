@@ -62,7 +62,29 @@
         { y: 0.30, from: 0.30, to: 0.70, dishes: ['gulab-jamun'] },
         { y: 0.56, from: 0.14, to: 0.86, dishes: ['vada-pav', 'dabeli'] },
         { y: 0.83, from: 0.04, to: 0.96, dishes: ['manchurian', 'noodles', 'cupcake'] }
-      ]
+      ],
+
+      // A neat garland along the front edge of every riser, filling the gap
+      // between the levels: leaves lie flat along the edge, pointing out from
+      // the middle, with a flower at every other gap. Made automatically:
+      //   spacing:     gap between leaves (share of the display width); smaller = fuller
+      //   drop:        how far below the riser edge it sits (share of the display height)
+      //   leafSize / flowerSize: width, as a share of the display width
+      //   flowerEvery: a flower at every Nth gap (1 = every gap)
+      //   leaf / flower: file names, images/motion/decor-<name>.png
+      // Set garland: null to turn it off.
+      garland: {
+        spacing: 0.085, drop: 0.025,
+        leafSize: 0.11, flowerSize: 0.06, flowerEvery: 2,
+        leaf: 'leaf', flower: 'flower'
+      },
+
+      // Extra flowers or leaves placed by hand, if you want any. Each one:
+      //   { type: 'flower', x: 0.5, y: 0.3, size: 0.07, turn: 0, flip: false, front: true }
+      //   type: file name (decor-<type>.png); x, y: centre (shares of the display);
+      //   size: share of the display width; turn: degrees; flip: mirror it;
+      //   front: true = in front of the platters, false = behind them
+      decor: []
     },
 
     // Footer landing: starts when the footer top enters the screen and
@@ -142,6 +164,37 @@
   }
 
   var platterFiles = [CONFIG.folder + 'platter.png', CONFIG.placeholderFolder + 'platter.svg'];
+  // Garland for every riser, then any hand-placed decor
+  function decorList() {
+    var list = [];
+    var g = CONFIG.display.garland;
+    if (g) {
+      // The placeholder sprig grows up and to the right at about 26 degrees;
+      // turning it 30 degrees lays it flat with a slight droop.
+      var LAY_FLAT = 30;
+      CONFIG.display.risers.forEach(function (r) {
+        var span = r.to - r.from;
+        var n = Math.max(2, Math.round(span / g.spacing) + 1);
+        var step = span / (n - 1);
+        var middle = (n - 2) / 2;
+        for (var i = 0; i < n; i++) {
+          var x = r.from + step * i;
+          var left = x < 0.5 - 1e-6;
+          list.push({ type: g.leaf, x: x, y: r.y + g.drop, size: g.leafSize,
+            turn: left ? -LAY_FLAT : LAY_FLAT, flip: left, front: false });
+          if (i < n - 1 && Math.round(Math.abs(i - middle)) % g.flowerEvery === 0) {
+            list.push({ type: g.flower, x: x + step / 2, y: r.y + g.drop * 1.4,
+              size: g.flowerSize, turn: 0, front: true });
+          }
+        }
+      });
+    }
+    return list.concat(CONFIG.display.decor || []);
+  }
+
+  function decorFiles(type) {
+    return [CONFIG.folder + 'decor-' + type + '.png', CONFIG.placeholderFolder + 'decor-' + type + '.svg'];
+  }
   function pieceFiles(name) {
     return [CONFIG.folder + 'piece-' + name + '.png', CONFIG.placeholderFolder + 'piece-' + name + '.svg'];
   }
@@ -239,6 +292,17 @@
      ---------------------------------------------------------------- */
   var tiles = [];     // menu platters that fill on scroll
   var flyers = [];    // footer platters that fly onto the risers
+  var decors = [];    // flowers and leaves on the risers
+
+  function makeDecorImg(item, className) {
+    var img = document.createElement('img');
+    img.className = className;
+    img.alt = '';
+    img.decoding = 'async';
+    var files = decorFiles(item.type);
+    setImage(img, files[0], files[1]);
+    return img;
+  }
 
   // Every platter on the display, with its spot (shares of the display)
   function displaySpots() {
@@ -288,14 +352,33 @@
         tiltY: (i % 2 === 0 ? 1 : -1) * (12 + seeded(i + 3) * 10)
       });
     });
-    // Upper risers first, so lower platters are drawn in front of them
+    decors = decorList().map(function (item, i) {
+      return { item: item, el: makeDecorImg(item, 'm-decor') };
+    });
+    // Leaves behind, then platters (upper risers first, so lower ones are
+    // drawn in front), then flowers in front
+    decors.forEach(function (d) { if (!d.item.front) { layer.appendChild(d.el); } });
     flyers.forEach(function (f) { layer.appendChild(f.el); });
+    decors.forEach(function (d) { if (d.item.front) { layer.appendChild(d.el); } });
+  }
+
+  function addStaticDecor(holder, front) {
+    decorList().forEach(function (item) {
+      if (!!item.front !== front) { return; }
+      var img = makeDecorImg(item, 'footer-display__decor');
+      img.style.width = (item.size * 100) + '%';
+      img.style.left = (item.x * 100) + '%';
+      img.style.top = (item.y * 100) + '%';
+      img.style.transform = 'translate(-50%, -50%) rotate(' + (item.turn || 0) + 'deg)' + (item.flip ? ' scaleX(-1)' : '');
+      holder.appendChild(img);
+    });
   }
 
   // Reduced motion: platters placed straight onto the risers
   function buildStaticDisplay() {
     var holder = document.createElement('div');
     holder.className = 'footer-display__platters';
+    addStaticDecor(holder, false);
     displaySpots().forEach(function (spot) {
       var box = document.createElement('div');
       box.className = 'platter';
@@ -307,6 +390,7 @@
       buildPlatter(box, spot.name, true);
       holder.appendChild(box);
     });
+    addStaticDecor(holder, true);
     display.insertBefore(holder, document.getElementById('footer-display-final'));
   }
 
@@ -363,6 +447,15 @@
       f.start = { x: f.fromLeft ? -w * 0.7 : view.w + w * 0.7, y: view.h * 0.45 };
       f.win = staggered(win, i, order.length, CONFIG.landShare);
     });
+
+    // Decorations appear over the last part of the landing
+    var decorWin = [lerp(win[0], win[1], 0.6), win[1]];
+    decors.forEach(function (d, i) {
+      d.w = d.item.size * box.w;
+      d.el.style.width = f2(d.w) + 'px';
+      d.target = { x: box.x + d.item.x * box.w, y: box.y + d.item.y * box.h };
+      d.win = staggered(decorWin, i, decors.length, 0.45);
+    });
   }
 
 
@@ -418,6 +511,16 @@
       f.shadow.style.opacity = f2(0.9 - 0.5 * air);
     }
 
+    for (var k = 0; k < decors.length; k++) {
+      var dc = decors[k];
+      if (!dc.target) { continue; }
+      var e = easeOutCubic(progress(p, dc.win));
+      if (e <= 0) { dc.el.style.opacity = '0'; continue; }
+      // drops in from a little above
+      dc.el.style.opacity = f2(clamp01(e * 2));
+      dc.el.style.transform = 'translate3d(' + f2(dc.target.x - dc.w / 2) + 'px,' + f2(dc.target.y - scrollY - dc.w / 2 - (1 - e) * dc.w * 0.8) + 'px,0) rotate(' + f2(dc.item.turn || 0) + 'deg) scale(' + f2(0.7 + 0.3 * e) + ')' + (dc.item.flip ? ' scaleX(-1)' : '');
+    }
+
     // Every platter has settled: show the real display photo, if any
     var complete = p >= landEnd - 0.0005;
     if (complete !== lastComplete) {
@@ -449,6 +552,7 @@
       // No flying: filled platters in the menu, finished display in the footer
       layer.textContent = '';
       flyers = [];
+      decors = [];
       buildMenu(true);
       buildStaticDisplay();
       display.classList.add('is-complete');
