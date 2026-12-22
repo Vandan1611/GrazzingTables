@@ -422,5 +422,6 @@ The selection lasts for the visit; refreshing the page starts fresh.
 |---|---|
 | `WEB3FORMS_KEY` | Your access key from [web3forms.com](https://web3forms.com). Inquiries arrive at the email you signed up with. Until it's set, "Send" asks visitors to use WhatsApp. |
 | `WHATSAPP_NUMBER` | Country code + number, digits only (1 = USA). |
+| `SERVICES` | The switch above the packages (Ready-to-Serve / Styled Table): each one's `label`, `minGuests`, the `note` under the cards (`{min}` becomes the minimum guests) and the extra `priceLine` under each price. |
 
 **Package limits** are on each package card in `index.html`: `data-savory="3" data-desserts="1" data-beverages="1"`. Change them together with the text line on the card. Dish categories come from the menu group ids (`menu-savory`, `menu-desserts`, `menu-beverages`).

@@ -20,7 +20,28 @@
 var FLOW_CONFIG = {
   WEB3FORMS_KEY: 'YOUR_WEB3FORMS_ACCESS_KEY',
   WHATSAPP_NUMBER: '15512637722',
-  storageKey: 'mehfil-selection'
+  storageKey: 'mehfil-selection',
+
+  // ---- SERVICES: the switch above the packages ----------------------
+  //   label:     name on the switch, in the form, email and WhatsApp
+  //   minGuests: shown as {min} in the note
+  //   note:      the line under the package cards
+  //   priceLine: extra line under each price ('' = none)
+  // The first one is selected when the page opens.
+  SERVICES: {
+    ready: {
+      label: 'Ready-to-Serve',
+      minGuests: '[X]',
+      note: 'Individual serving cups arranged on long trays, delivered ready to place. Minimum {min} guests.',
+      priceLine: ''
+    },
+    styled: {
+      label: 'Styled Table',
+      minGuests: '[X]',
+      note: 'We come to you and set up a styled grazing table with platters, risers and decor. Styling quoted per event. Minimum {min} guests.',
+      priceLine: 'Table styling & decor quoted per event'
+    }
+  }
 };
 
 (function () {
@@ -31,7 +52,7 @@ var FLOW_CONFIG = {
 
   var packages = {};   // id -> { id, name, card, button, limits }
   var dishes = {};     // id -> { id, name, category, tile, button }
-  var state = { pkg: null, dishes: [] };   // dishes: ids, in the order picked
+  var state = { pkg: null, dishes: [], service: Object.keys(FLOW_CONFIG.SERVICES)[0] };   // dishes: ids, in the order picked
 
   var $ = function (id) { return document.getElementById(id); };
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -127,8 +148,28 @@ var FLOW_CONFIG = {
     });
   }
 
+  function chooseService(key) {
+    if (!FLOW_CONFIG.SERVICES[key] || key === state.service) { return; }
+    state.service = key;
+    render();
+  }
+
+  function renderService() {
+    var service = FLOW_CONFIG.SERVICES[state.service];
+    document.querySelectorAll('.service-toggle__option').forEach(function (b) {
+      b.setAttribute('aria-checked', b.getAttribute('data-service') === state.service ? 'true' : 'false');
+    });
+    document.querySelectorAll('[data-service-extra]').forEach(function (el) {
+      el.textContent = service.priceLine;
+      el.hidden = !service.priceLine;
+    });
+    var note = $('packages-note');
+    if (note) { note.textContent = service.note.replace('{min}', service.minGuests); }
+  }
+
   function render() {
     var pkg = state.pkg ? packages[state.pkg] : null;
+    renderService();
 
     // Before a package is picked the menu is a normal menu: no checkmarks
     document.documentElement.classList.toggle('is-building', !!pkg);
@@ -160,7 +201,7 @@ var FLOW_CONFIG = {
     var bar = $('pick-bar');
     bar.hidden = !pkg;
     if (pkg) {
-      $('pick-bar-package').textContent = pkg.name;
+      $('pick-bar-package').textContent = pkg.name + ' · ' + FLOW_CONFIG.SERVICES[state.service].label;
       $('pick-bar-progress').textContent = progressText().join(' · ');
     }
     updateBarVisibility();
@@ -230,6 +271,7 @@ var FLOW_CONFIG = {
       message: f.message.value.trim()
     };
     d.dateText = d.date ? niceDate(d.date) : '';
+    d.service = FLOW_CONFIG.SERVICES[state.service].label;
     d.packageName = state.pkg ? packages[state.pkg].name : 'Not sure yet (help me choose)';
     d.dishLines = [];
     if (state.pkg) {
@@ -297,6 +339,7 @@ var FLOW_CONFIG = {
       'Event date: ' + d.dateText,
       'Guests: ' + d.guests,
       'Location: ' + d.location,
+      'Service: ' + d.service,
       'Package: ' + d.packageName
     ];
     if (d.dishLines.length) { lines.push(''); lines = lines.concat(d.dishLines); }
@@ -310,7 +353,7 @@ var FLOW_CONFIG = {
   }
 
   function subjectFor(d) {
-    return 'New Mehfil inquiry – ' + d.packageName + ' – ' + d.dateText;
+    return 'New Mehfil inquiry – ' + d.service + ' – ' + d.packageName + ' – ' + d.dateText;
   }
 
   function send(event) {
@@ -341,6 +384,7 @@ var FLOW_CONFIG = {
         'Event date': d.dateText,
         Guests: d.guests,
         Location: d.location,
+        Service: d.service,
         Package: d.packageName,
         Dishes: d.dishLines.length ? d.dishLines.join('\n') : 'None picked yet',
         Message: d.message || '(none)'
@@ -417,6 +461,24 @@ var FLOW_CONFIG = {
         tile.appendChild(button);
         dishes[id] = { id: id, name: nameEl ? nameEl.textContent.trim() : id, category: category, tile: tile, button: button };
         button.addEventListener('click', function () { toggleDish(id); });
+      });
+    });
+
+    // Service switches (above the packages and in the form) share one state
+    document.querySelectorAll('.service-toggle').forEach(function (group) {
+      group.addEventListener('click', function (e) {
+        var option = e.target.closest('.service-toggle__option');
+        if (option) { chooseService(option.getAttribute('data-service')); }
+      });
+      group.addEventListener('keydown', function (e) {
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].indexOf(e.key) === -1) { return; }
+        e.preventDefault();
+        var keys = Object.keys(FLOW_CONFIG.SERVICES);
+        var step = (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? -1 : 1;
+        var next = keys[(keys.indexOf(state.service) + step + keys.length) % keys.length];
+        chooseService(next);
+        var b = group.querySelector('[data-service="' + next + '"]');
+        if (b) { b.focus(); }
       });
     });
 

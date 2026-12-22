@@ -94,6 +94,13 @@
           <p id="packages-lead" class="section__lead">Pick a package, then choose your favourites from the menu below.</p>
         </header>
 
+        <!-- Service switch (flow.js). Its texts and minimum guests are in
+             SERVICES at the top of flow.js. -->
+        <div id="service-toggle" class="service-toggle fade-in" role="radiogroup" aria-label="Service">
+          <button type="button" class="service-toggle__option" role="radio" aria-checked="true" data-service="ready">Ready-to-Serve</button>
+          <button type="button" class="service-toggle__option" role="radio" aria-checked="false" data-service="styled">Styled Table</button>
+        </div>
+
         <div id="packages-grid" class="packages__grid slider" data-slider="Packages">
 
           <!-- Each card's data-savory / data-desserts / data-beverages = how many
@@ -111,6 +118,7 @@
               <span class="package-card__price-label">Starting at</span>
               <span class="package-card__price-value">$[XX]</span>
               <span class="package-card__price-unit">per person</span>
+              <span class="package-card__price-extra" data-service-extra hidden></span>
             </p>
             <button type="button" class="package-card__choose" aria-pressed="false" data-package="package-1">Choose</button>
           </article>
@@ -127,6 +135,7 @@
               <span class="package-card__price-label">Starting at</span>
               <span class="package-card__price-value">$[XX]</span>
               <span class="package-card__price-unit">per person</span>
+              <span class="package-card__price-extra" data-service-extra hidden></span>
             </p>
             <button type="button" class="package-card__choose" aria-pressed="false" data-package="package-2">Choose</button>
           </article>
@@ -143,13 +152,14 @@
               <span class="package-card__price-label">Starting at</span>
               <span class="package-card__price-value">$[XX]</span>
               <span class="package-card__price-unit">per person</span>
+              <span class="package-card__price-extra" data-service-extra hidden></span>
             </p>
             <button type="button" class="package-card__choose" aria-pressed="false" data-package="package-3">Choose</button>
           </article>
 
         </div>
 
-        <p id="packages-note" class="packages__note fade-in">Every package includes styled platters, setup and serving. Minimum [X] guests.</p>
+        <p id="packages-note" class="packages__note fade-in">Individual serving cups arranged on long trays, delivered ready to place. Minimum [X] guests.</p>
       </div>
     </section>
 
@@ -328,6 +338,13 @@
           <div id="order-summary" class="order-summary"></div>
 
           <form id="inquiry-form" class="inquiry-form" novalidate>
+            <div class="inquiry-form__field">
+              <p id="inq-service-label" class="inquiry-form__label">Service</p>
+              <div id="inq-service" class="service-toggle service-toggle--form" role="radiogroup" aria-labelledby="inq-service-label">
+                <button type="button" class="service-toggle__option" role="radio" aria-checked="true" data-service="ready">Ready-to-Serve</button>
+                <button type="button" class="service-toggle__option" role="radio" aria-checked="false" data-service="styled">Styled Table</button>
+              </div>
+            </div>
             <div class="inquiry-form__field">
               <label for="inq-name">Name</label>
               <input id="inq-name" name="name" type="text" autocomplete="name" required aria-describedby="inq-name-error">
