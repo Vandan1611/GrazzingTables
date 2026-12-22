@@ -414,7 +414,7 @@ Visitors can browse freely. Building a package is optional:
 3. **Bottom bar:** shows the package and progress, with an Inquire button. It's hidden until a package is picked.
 4. **Inquiry form:** name, phone, date, guests, package dropdown and message. If a package was built, the picked dishes show above the form.
 
-The selection is saved in the visitor's browser, so it survives a refresh.
+The selection lasts for the visit; refreshing the page starts fresh.
 
 **Settings** are at the top of `flow.js`:
 

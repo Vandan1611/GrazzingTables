@@ -14,7 +14,7 @@
      data-savory="3" data-desserts="1" data-beverages="1"
    Dish categories come from the menu group ids:
      menu-savory, menu-desserts, menu-beverages
-   The selection is saved in the browser, so it survives a refresh.
+   The selection lasts for this visit; refreshing the page starts fresh.
    ================================================================== */
 
 var FLOW_CONFIG = {
@@ -36,20 +36,11 @@ var FLOW_CONFIG = {
   var $ = function (id) { return document.getElementById(id); };
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------------- saving ---------------- */
-  function save() {
-    try { localStorage.setItem(FLOW_CONFIG.storageKey, JSON.stringify(state)); } catch (e) {}
-  }
+  /* The selection lasts for this visit only: a refresh starts fresh.
+     (Clears what older versions of the site saved in the browser.) */
+  function save() {}
   function load() {
-    try {
-      var saved = JSON.parse(localStorage.getItem(FLOW_CONFIG.storageKey) || 'null');
-      if (saved && typeof saved === 'object') {
-        state.pkg = packages[saved.pkg] ? saved.pkg : null;
-        state.dishes = (saved.dishes || []).filter(function (id) { return dishes[id]; });
-        if (state.pkg) { state.dishes = fitToPackage(state.dishes, state.pkg).kept; }
-        else { state.dishes = []; }
-      }
-    } catch (e) {}
+    try { localStorage.removeItem(FLOW_CONFIG.storageKey); } catch (e) {}
   }
 
   /* ---------------- helpers ---------------- */
