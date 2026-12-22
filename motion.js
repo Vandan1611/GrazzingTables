@@ -465,11 +465,16 @@
      ---------------------------------------------------------------- */
   var frame = 0;
   var lastComplete = null;
+  // One-way: the furthest the page has been scrolled this visit. Pieces that
+  // have dropped in and platters that have landed stay put when scrolling
+  // back up; only a reload starts the animation again.
+  var furthest = 0;
   var finalPhoto = document.getElementById('footer-display-final');
 
   function renderTile(t, scrollY) {
     var range = view.h * (CONFIG.fill.from - CONFIG.fill.to);
-    var p = clamp01((view.h * CONFIG.fill.from - (t.top - scrollY)) / range);
+    var p = Math.max(clamp01((view.h * CONFIG.fill.from - (t.top - scrollY)) / range), t.furthest || 0);
+    t.furthest = p;
     if (p === t.last) { return; } // nothing changed for this platter
     t.last = p;
     var n = t.pieces.length;
@@ -485,7 +490,8 @@
   function render() {
     frame = 0;
     var scrollY = window.scrollY;
-    var p = view.scrollMax > 0 ? clamp01(scrollY / view.scrollMax) : 1;
+    var p = Math.max(view.scrollMax > 0 ? clamp01(scrollY / view.scrollMax) : 1, furthest);
+    furthest = p;
     var tilt = CONFIG.flyStyle !== 'flat';
 
     for (var i = 0; i < tiles.length; i++) { renderTile(tiles[i], scrollY); }

@@ -404,3 +404,23 @@ All paths in the project are relative, so it works from that sub-folder without 
 - An inquiry form on the page itself. The button links to an outside form.
 - Shopping cart, checkout or payments.
 - Analytics, cookie banner, sitemap or social share images.
+
+## Package builder and inquiry form
+
+Visitors can browse freely. Building a package is optional:
+
+1. **Pick a package:** tap a package card. It gets a "Selected" tag.
+2. **Pick dishes:** checkmarks appear on the menu tiles. Each category is limited by the package; full categories go grey.
+3. **Bottom bar:** shows the package and progress, with an Inquire button. It's hidden until a package is picked.
+4. **Inquiry form:** name, phone, date, guests, package dropdown and message. If a package was built, the picked dishes show above the form.
+
+The selection is saved in the visitor's browser, so it survives a refresh.
+
+**Settings** are at the top of `flow.js`:
+
+| Setting | What it is |
+|---|---|
+| `WEB3FORMS_KEY` | Your access key from [web3forms.com](https://web3forms.com). Inquiries arrive at the email you signed up with. Until it's set, "Send" asks visitors to use WhatsApp. |
+| `WHATSAPP_NUMBER` | Country code + number, digits only (1 = USA). |
+
+**Package limits** are on each package card in `index.html`: `data-savory="3" data-desserts="1" data-beverages="1"`. Change them together with the text line on the card. Dish categories come from the menu group ids (`menu-savory`, `menu-desserts`, `menu-beverages`).

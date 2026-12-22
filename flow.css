@@ -1,0 +1,438 @@
+/* ==================================================================
+   FLOW — styles for picking a package, picking dishes, the bottom bar
+   and the inquiry form. Logic is in flow.js. Uses the colours and fonts
+   from styles.css.
+   ================================================================== */
+
+/* ---------------- 1. Package cards ---------------- */
+.package-card.is-choosable {
+  position: relative;
+  cursor: pointer;
+  transition: box-shadow 0.3s ease;
+}
+
+.package-card.is-selected {
+  box-shadow: 0 14px 34px rgba(85, 112, 95, 0.28);
+}
+
+.package-card__tag {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.package-card.is-selected .package-card__tag {
+  opacity: 1;
+}
+
+.package-card__choose {
+  align-self: center;
+  margin-top: 1.4rem;
+  padding: 0.65rem 1.4rem;
+  background: transparent;
+  border: 1px solid var(--color-accent);
+  color: var(--color-accent);
+  font: 500 0.68rem/1.3 var(--font-sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.package-card__choose[aria-pressed="true"] {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.package-card__choose:focus-visible,
+.dish-pick:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+
+/* ---------------- 2. Dish tiles ---------------- */
+.menu-item {
+  transition: opacity 0.3s ease, filter 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* an invisible button over the whole tile; the round mark shows the state.
+   Only there once a package is picked (html.is-building). */
+.dish-pick {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.dish-pick__mark {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid var(--color-accent);
+  border-radius: 50%;
+  color: var(--color-on-accent);
+  font-size: 0.95rem;
+  line-height: 1;
+  transition: background-color 0.2s ease;
+}
+
+.menu-item.is-picked {
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+.menu-item.is-picked .dish-pick__mark {
+  background: var(--color-accent);
+}
+
+.menu-item.is-picked .dish-pick__mark::before {
+  content: "✓";
+}
+
+.is-building .dish-pick {
+  display: block;
+}
+
+/* quiet hint under the menu intro */
+.menu-pick-hint {
+  margin-top: 1rem;
+  color: var(--color-accent);
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-style: italic;
+}
+
+/* category full: the dishes not picked go grey */
+.menu-item.is-unavailable {
+  opacity: 0.42;
+  filter: grayscale(0.7);
+}
+
+
+/* ---------------- 3. Bottom bar ---------------- */
+.pick-bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.7rem var(--gutter, 1.25rem) calc(0.7rem + env(safe-area-inset-bottom, 0px));
+  background: rgba(250, 248, 244, 0.94);
+  border-top: 1px solid var(--color-line);
+  box-shadow: 0 -8px 24px rgba(42, 41, 38, 0.08);
+  transition: transform 0.35s ease;
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .pick-bar {
+    background: rgba(250, 248, 244, 0.8);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+
+.pick-bar[hidden] {
+  display: none;
+}
+
+.pick-bar.is-away {
+  transform: translateY(110%);
+}
+
+.pick-bar__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.pick-bar__package {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+
+.pick-bar__progress {
+  color: var(--color-muted);
+  font-size: 0.74rem;
+  letter-spacing: 0.02em;
+}
+
+.pick-bar__button.button {
+  min-height: 2.75rem;
+  padding: 0.6rem 1.2rem;
+  flex: none;
+}
+
+@media (min-width: 48rem) {
+  .pick-bar {
+    justify-content: center;
+    gap: 2rem;
+  }
+  .pick-bar__text {
+    flex: none;
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+  }
+  .pick-bar__progress {
+    font-size: 0.85rem;
+  }
+}
+
+
+/* ---------------- 4. Short messages ---------------- */
+.pick-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  z-index: 21;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  padding: 0.75rem 1.1rem;
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 0.5rem);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.pick-toast.is-shown {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+
+/* ---------------- 5. Inquiry: summary + form ---------------- */
+.inquiry-flow {
+  margin-top: 2.5rem;
+  text-align: left;
+}
+
+.order-summary {
+  padding: 1.25rem 1.25rem 1.1rem;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--color-line);
+}
+
+.order-summary__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.order-summary__title {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+}
+
+.order-summary__edit {
+  color: var(--color-accent);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.order-summary__note {
+  margin-top: 0.5rem;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.order-summary__list {
+  margin-top: 0.8rem;
+  font-size: 0.92rem;
+}
+
+.order-summary__list dt {
+  margin-top: 0.6rem;
+  color: var(--color-muted);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.order-summary__list dd {
+  margin: 0.15rem 0 0;
+}
+
+.order-summary__list dd.is-open {
+  color: var(--color-muted);
+}
+
+.inquiry-form {
+  margin-top: 1.75rem;
+}
+
+.inquiry-form__row {
+  display: grid;
+  gap: 0 1rem;
+}
+
+@media (min-width: 30rem) {
+  .inquiry-form__row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.inquiry-form__field {
+  margin-bottom: 1.15rem;
+}
+
+.inquiry-form__field label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.inquiry-form__optional {
+  color: var(--color-muted);
+  letter-spacing: 0.05em;
+  text-transform: none;
+}
+
+.inquiry-form input,
+.inquiry-form select,
+.inquiry-form textarea {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.7rem 0.85rem;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--color-line);
+  border-radius: 0;
+  color: var(--color-text);
+  font: 1rem/1.4 var(--font-sans);   /* 16px: stops iPhones zooming in */
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.inquiry-form textarea {
+  resize: vertical;
+}
+
+.inquiry-form select {
+  padding-right: 2.5rem;
+  background: rgba(255, 255, 255, 0.9) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2355705F' stroke-width='1.5'/%3E%3C/svg%3E") right 0.9rem center no-repeat;
+  cursor: pointer;
+}
+
+.inquiry-form input:focus,
+.inquiry-form select:focus,
+.inquiry-form textarea:focus {
+  border-color: var(--color-accent);
+  outline: 2px solid rgba(85, 112, 95, 0.25);
+  outline-offset: 0;
+}
+
+.inquiry-form [aria-invalid="true"] {
+  border-color: #A24636;
+}
+
+.inquiry-form__error {
+  margin-top: 0.35rem;
+  color: #A24636;
+  font-size: 0.85rem;
+}
+
+.inquiry-form__actions {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+@media (min-width: 30rem) {
+  .inquiry-form__actions {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.inquiry .inquiry-form__actions .button {
+  margin-top: 0;
+  width: 100%;
+  cursor: pointer;
+}
+
+.button--outline {
+  background: transparent;
+  color: var(--color-accent);
+}
+
+.button--outline:hover {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.inquiry-form__status {
+  margin-top: 1rem;
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+.inquiry-form__status.is-error {
+  color: #A24636;
+}
+
+.inquiry-thanks {
+  padding: 2rem 1.25rem;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--color-line);
+  text-align: center;
+}
+
+.inquiry-thanks__title {
+  margin-bottom: 0.5rem;
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 400;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pick-bar,
+  .pick-toast,
+  .menu-item,
+  .package-card.is-choosable {
+    transition: none;
+  }
+}

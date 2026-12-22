@@ -24,6 +24,8 @@
   <link rel="stylesheet" href="motion.css"><!-- scroll animation: platters fill and settle on the risers -->
   <script src="script.js" defer></script>
   <script src="motion.js" defer></script>
+  <link rel="stylesheet" href="flow.css"><!-- package → dishes → inquiry -->
+  <script src="flow.js" defer></script><!-- settings (Web3Forms key, WhatsApp number) at the top -->
 </head>
 
 <body id="top">
@@ -94,8 +96,13 @@
 
         <div id="packages-grid" class="packages__grid slider" data-slider="Packages">
 
+          <!-- Each card's data-savory / data-desserts / data-beverages = how many
+               dishes of each kind that package allows (used by flow.js).
+               Change them together with the text line on the card. -->
           <!-- Package 1 -->
-          <article id="package-1" class="package-card fade-in" aria-labelledby="package-1-name">
+          <article id="package-1" class="package-card fade-in" aria-labelledby="package-1-name"
+                   data-savory="3" data-desserts="1" data-beverages="1">
+            <span class="package-card__tag" aria-hidden="true">✓ Selected</span>
             <p class="package-card__number" aria-hidden="true">01</p>
             <h3 id="package-1-name" class="package-card__name">Baithak</h3>
             <p id="package-1-tagline" class="package-card__tagline">A cozy get-together</p>
@@ -105,10 +112,13 @@
               <span class="package-card__price-value">$[XX]</span>
               <span class="package-card__price-unit">per person</span>
             </p>
+            <button type="button" class="package-card__choose" aria-pressed="false" data-package="package-1">Choose</button>
           </article>
 
           <!-- Package 2 -->
-          <article id="package-2" class="package-card fade-in" aria-labelledby="package-2-name">
+          <article id="package-2" class="package-card fade-in" aria-labelledby="package-2-name"
+                   data-savory="4" data-desserts="2" data-beverages="2">
+            <span class="package-card__tag" aria-hidden="true">✓ Selected</span>
             <p class="package-card__number" aria-hidden="true">02</p>
             <h3 id="package-2-name" class="package-card__name">Mehfil</h3>
             <p id="package-2-tagline" class="package-card__tagline">The classic gathering</p>
@@ -118,10 +128,13 @@
               <span class="package-card__price-value">$[XX]</span>
               <span class="package-card__price-unit">per person</span>
             </p>
+            <button type="button" class="package-card__choose" aria-pressed="false" data-package="package-2">Choose</button>
           </article>
 
           <!-- Package 3 -->
-          <article id="package-3" class="package-card fade-in" aria-labelledby="package-3-name">
+          <article id="package-3" class="package-card fade-in" aria-labelledby="package-3-name"
+                   data-savory="5" data-desserts="3" data-beverages="3">
+            <span class="package-card__tag" aria-hidden="true">✓ Selected</span>
             <p class="package-card__number" aria-hidden="true">03</p>
             <h3 id="package-3-name" class="package-card__name">Jashn</h3>
             <p id="package-3-tagline" class="package-card__tagline">The full celebration</p>
@@ -131,6 +144,7 @@
               <span class="package-card__price-value">$[XX]</span>
               <span class="package-card__price-unit">per person</span>
             </p>
+            <button type="button" class="package-card__choose" aria-pressed="false" data-package="package-3">Choose</button>
           </article>
 
         </div>
@@ -158,6 +172,7 @@
           <h2 id="menu-title" class="section__title">The Menu</h2>
           <span class="rule" aria-hidden="true"></span>
           <p id="menu-lead" class="section__lead">Made fresh on the day of your event. Never rushed, never reheated.</p>
+          <p id="menu-pick-hint" class="menu-pick-hint">Pick a package above to build your own spread.</p>
         </header>
 
         <div id="menu-savory" class="menu-group fade-in">
@@ -305,15 +320,61 @@
           <h2 id="inquiry-title" class="section__title">Submit an Inquiry</h2>
           <span class="rule" aria-hidden="true"></span>
           <p id="inquiry-text" class="section__lead">[Short text: tell us your date and what you have in mind. We reply within X days.]</p>
-          <a id="inquiry-button"
-             class="button button--large js-inquiry-link"
-             href="https://example.com/your-inquiry-form"
-             data-content-href="inquiryUrl"
-             target="_blank"
-             rel="noopener noreferrer">
-            Submit an Inquiry
-            <span class="visually-hidden">(opens in a new tab)</span>
-          </a>
+        </div>
+
+        <!-- Package → dishes → inquiry (flow.js). The summary is filled in
+             from what the visitor picked in Packages and Menu. -->
+        <div id="inquiry-flow" class="inquiry-flow">
+          <div id="order-summary" class="order-summary"></div>
+
+          <form id="inquiry-form" class="inquiry-form" novalidate>
+            <div class="inquiry-form__field">
+              <label for="inq-name">Name</label>
+              <input id="inq-name" name="name" type="text" autocomplete="name" required aria-describedby="inq-name-error">
+              <p id="inq-name-error" class="inquiry-form__error" hidden></p>
+            </div>
+            <div class="inquiry-form__field">
+              <label for="inq-phone">Phone number</label>
+              <input id="inq-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="inq-phone-error">
+              <p id="inq-phone-error" class="inquiry-form__error" hidden></p>
+            </div>
+            <div class="inquiry-form__row">
+              <div class="inquiry-form__field">
+                <label for="inq-date">Event date</label>
+                <input id="inq-date" name="event_date" type="date" required aria-describedby="inq-date-error">
+                <p id="inq-date-error" class="inquiry-form__error" hidden></p>
+              </div>
+              <div class="inquiry-form__field">
+                <label for="inq-guests">Guest count</label>
+                <input id="inq-guests" name="guests" type="number" min="1" step="1" inputmode="numeric" required aria-describedby="inq-guests-error">
+                <p id="inq-guests-error" class="inquiry-form__error" hidden></p>
+              </div>
+            </div>
+            <div class="inquiry-form__field">
+              <label for="inq-package">Package</label>
+              <select id="inq-package" name="package">
+                <option value="">Not sure yet — help me choose</option>
+              </select>
+            </div>
+            <div class="inquiry-form__field">
+              <label for="inq-message">Message <span class="inquiry-form__optional">(optional)</span></label>
+              <textarea id="inq-message" name="message" rows="4"></textarea>
+            </div>
+            <!-- spam trap: people never see or tick this -->
+            <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+            <div class="inquiry-form__actions">
+              <button id="inquiry-send" type="submit" class="button button--large">Send</button>
+              <button id="inquiry-whatsapp" type="button" class="button button--large button--outline">Send on WhatsApp</button>
+            </div>
+            <p id="inquiry-status" class="inquiry-form__status" role="alert"></p>
+          </form>
+
+          <div id="inquiry-thanks" class="inquiry-thanks" tabindex="-1" hidden>
+            <h3 class="inquiry-thanks__title">Thank you!</h3>
+            <p>We have your inquiry and will be in touch soon to plan your mehfil.</p>
+          </div>
+        </div>
         </div>
       </div>
     </section>
@@ -386,15 +447,6 @@
           <p id="footer-tagline" class="site-footer__tagline" data-content="tagline">Steal the Show</p>
           <span class="rule" aria-hidden="true"></span>
 
-          <a id="footer-inquiry-button"
-             class="button js-inquiry-link"
-             href="https://example.com/your-inquiry-form"
-             data-content-href="inquiryUrl"
-             target="_blank"
-             rel="noopener noreferrer">
-            Submit an Inquiry
-            <span class="visually-hidden">(opens in a new tab)</span>
-          </a>
 
           <!-- Contact details — replace text AND href on each line -->
           <ul id="footer-contact" class="contact-list">
@@ -433,6 +485,16 @@
 
     </div>
   </footer>
+
+  <!-- Bottom bar: chosen package and dish progress (flow.js) -->
+  <div id="pick-bar" class="pick-bar" hidden>
+    <div class="pick-bar__text">
+      <p id="pick-bar-package" class="pick-bar__package"></p>
+      <p id="pick-bar-progress" class="pick-bar__progress"></p>
+    </div>
+    <a id="pick-bar-inquire" class="button pick-bar__button" href="#inquire">Inquire</a>
+  </div>
+  <div id="pick-toast" class="pick-toast" role="status" aria-live="polite"></div>
 
 </body>
 </html>
