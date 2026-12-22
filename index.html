@@ -351,6 +351,11 @@
               </div>
             </div>
             <div class="inquiry-form__field">
+              <label for="inq-location">Event location</label>
+              <input id="inq-location" name="location" type="text" autocomplete="address-level2" placeholder="City or town, state (e.g. Edison, NJ)" required aria-describedby="inq-location-error">
+              <p id="inq-location-error" class="inquiry-form__error" hidden></p>
+            </div>
+            <div class="inquiry-form__field">
               <label for="inq-message">Message <span class="inquiry-form__optional">(optional)</span></label>
               <textarea id="inq-message" name="message" rows="4"></textarea>
             </div>

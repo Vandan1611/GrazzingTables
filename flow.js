@@ -226,6 +226,7 @@ var FLOW_CONFIG = {
       phone: f.phone.value.trim(),
       date: f.event_date.value,
       guests: f.guests.value.trim(),
+      location: f.location.value.trim(),
       message: f.message.value.trim()
     };
     d.dateText = d.date ? niceDate(d.date) : '';
@@ -276,6 +277,7 @@ var FLOW_CONFIG = {
     var guests = parseInt(f.guests.value, 10);
     check(f.guests, !f.guests.value.trim() ? 'Please enter how many guests.' :
       (!(guests >= 1) ? 'Please enter a number of guests.' : ''));
+    check(f.location, f.location.value.trim() ? '' : 'Please tell us the city or town of your event.');
     if (firstBad) { firstBad.focus(); }
     return !firstBad;
   }
@@ -294,6 +296,7 @@ var FLOW_CONFIG = {
       'Phone: ' + d.phone,
       'Event date: ' + d.dateText,
       'Guests: ' + d.guests,
+      'Location: ' + d.location,
       'Package: ' + d.packageName
     ];
     if (d.dishLines.length) { lines.push(''); lines = lines.concat(d.dishLines); }
@@ -337,6 +340,7 @@ var FLOW_CONFIG = {
         Phone: d.phone,
         'Event date': d.dateText,
         Guests: d.guests,
+        Location: d.location,
         Package: d.packageName,
         Dishes: d.dishLines.length ? d.dishLines.join('\n') : 'None picked yet',
         Message: d.message || '(none)'
@@ -425,6 +429,14 @@ var FLOW_CONFIG = {
     var date = form.event_date;
     var t = new Date();
     date.min = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+    // Some phone date pickers ignore min: if a past date is picked anyway,
+    // clear it straight away and say why (same-format strings compare by date)
+    date.addEventListener('change', function () {
+      if (date.value && date.value < date.min) {
+        date.value = '';
+        setError(date, 'Please pick today or a later date.');
+      }
+    });
 
     window.addEventListener('scroll', function () {
       if (barTicking) { return; }
