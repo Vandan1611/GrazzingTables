@@ -412,7 +412,7 @@ Visitors can browse freely. Building a package is optional:
 1. **Pick a package:** tap a package card. It gets a "Selected" tag.
 2. **Pick dishes:** checkmarks appear on the menu tiles. Each category is limited by the package; full categories go grey.
 3. **Bottom bar:** shows the package and progress, with an Inquire button. It's hidden until a package is picked.
-4. **Inquiry form:** name, phone, date, guests, package dropdown and message. If a package was built, the picked dishes show above the form.
+4. **Inquiry form:** name, phone, date, guests and message. The package and dishes picked above show as a summary over the form, and are included in the inquiry.
 
 The selection lasts for the visit; refreshing the page starts fresh.
 

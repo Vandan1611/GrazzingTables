@@ -138,8 +138,6 @@ var FLOW_CONFIG = {
         ? 'Building ' + pkg.name + ': tap dishes to add them to your spread.'
         : 'Pick a package above to build your own spread.';
     }
-    var select = $('inq-package');
-    if (select) { select.value = state.pkg || ''; }
 
     Object.keys(packages).forEach(function (id) {
       var on = id === state.pkg;
@@ -416,18 +414,6 @@ var FLOW_CONFIG = {
         dishes[id] = { id: id, name: nameEl ? nameEl.textContent.trim() : id, category: category, tile: tile, button: button };
         button.addEventListener('click', function () { toggleDish(id); });
       });
-    });
-
-    // Package dropdown in the form: the three packages + "Not sure yet"
-    var select = form.package;
-    Object.keys(packages).forEach(function (id) {
-      var option = document.createElement('option');
-      option.value = id;
-      option.textContent = packages[id].name;
-      select.appendChild(option);
-    });
-    select.addEventListener('change', function () {
-      if (select.value) { choosePackage(select.value); } else { clearSelection(); }
     });
 
     form.addEventListener('submit', send);
